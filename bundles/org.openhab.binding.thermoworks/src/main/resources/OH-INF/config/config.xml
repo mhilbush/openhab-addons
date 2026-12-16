@@ -10,24 +10,17 @@
 			<description>The API key generated from your ThermoWorks Cloud dashboard.</description>
 			<context>password</context>
 		</parameter>
-		<parameter name="refreshIntervalSeconds" type="integer" required="false">
+		<parameter name="refreshIntervalSeconds" type="integer" required="true" min="15">
 			<label>Refresh Interval (Seconds)</label>
 			<description>How often to refresh data. Default is 60 seconds. Faster polling may result in rate limiting.</description>
 			<default>60</default>
-			<options>
-				<option value="15">15 Seconds (Fast)</option>
-				<option value="30">30 Seconds</option>
-				<option value="60">60 Seconds (Recommended)</option>
-				<option value="120">120 Seconds</option>
-				<option value="300">300 Seconds (Slow)</option>
-			</options>
 		</parameter>
 	</config-description>
 
 	<config-description uri="thing-type:thermoworks:device">
 		<parameter name="serialNumber" type="text" required="true">
 			<label>Serial Number</label>
-			<description>The serial number of the devicen</description>
+			<description>The serial number of the device</description>
 		</parameter>
 	</config-description>
 

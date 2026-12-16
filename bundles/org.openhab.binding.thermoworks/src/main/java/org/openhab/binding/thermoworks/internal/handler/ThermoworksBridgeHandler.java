@@ -15,8 +15,11 @@ package org.openhab.binding.thermoworks.internal.handler;
 import static org.openhab.binding.thermoworks.internal.ThermoworksBindingConstants.*;
 
 import java.math.BigDecimal;
-import java.time.ZonedDateTime;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.OffsetDateTime;
 import java.time.format.DateTimeParseException;
+import java.util.Locale;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
@@ -40,6 +43,7 @@ import org.openhab.core.thing.Thing;
 import org.openhab.core.thing.ThingStatus;
 import org.openhab.core.thing.ThingStatusDetail;
 import org.openhab.core.thing.binding.BaseBridgeHandler;
+import org.openhab.core.thing.binding.ThingHandler;
 import org.openhab.core.types.Command;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -62,8 +66,11 @@ public class ThermoworksBridgeHandler extends BaseBridgeHandler {
     private static final String API_URL_DEVICES = "https://cloud.thermoworks.com/api/v1/devices";
     private static final int HTTP_TIMEOUT_SECONDS = 10;
 
-    private static final int ONLINE_POLL_CYCLES = 1;
-    private static final int OFFLINE_POLL_CYCLES = 3;
+    private static final int DEFAULT_TRANSMIT_INTERVAL_SECONDS = 60;
+    /* Transmit intervals without a new lastSeen before a device is considered offline. */
+    private static final int OFFLINE_AFTER_TRANSMIT_INTERVALS = 2;
+
+    private static final int MINIMUM_REFRESH_INTERVAL = 15;
 
     private @Nullable ScheduledFuture<?> pollingJob = null;
     private @Nullable String apiKey;
@@ -72,7 +79,8 @@ public class ThermoworksBridgeHandler extends BaseBridgeHandler {
 
     private final HttpClient httpClient;
 
-    private @Nullable String eTag = null;
+    private volatile @Nullable String eTag;
+    private volatile @Nullable String lastPayload;
 
     public ThermoworksBridgeHandler(Bridge bridge, HttpClient httpClient) {
         super(bridge);
@@ -89,26 +97,29 @@ public class ThermoworksBridgeHandler extends BaseBridgeHandler {
             case Integer seconds -> seconds;
             case null, default -> 60;
         };
-        if (refreshIntervalSeconds < 15) {
-            logger.debug("BridgeHandler: Refresh interval of {} is too low, defaulting to 60", refreshIntervalSeconds);
-            refreshIntervalSeconds = 60;
+        if (refreshIntervalSeconds < MINIMUM_REFRESH_INTERVAL) {
+            logger.debug("BridgeHandler: Refresh interval of {} is below minimum, setting to {}",
+                    refreshIntervalSeconds, MINIMUM_REFRESH_INTERVAL);
+            refreshIntervalSeconds = MINIMUM_REFRESH_INTERVAL;
         }
         logger.debug("BridgeHandler: Binding will poll for new data every {} seconds", refreshIntervalSeconds);
 
         String localApiKey = (String) config.get(CONFIG_API_KEY);
-        if (localApiKey != null && localApiKey.isEmpty()) {
+        if (localApiKey == null || localApiKey.isBlank()) {
             updateStatus(ThingStatusDetail.CONFIGURATION_ERROR, "Missing API Key");
             return;
         }
         apiKey = localApiKey;
 
         startPolling();
-        updateStatus(ThingStatus.ONLINE);
+        updateStatus(ThingStatus.UNKNOWN);
     }
 
     @Override
     public void dispose() {
         stopPolling();
+        eTag = null;
+        lastPayload = null;
         super.dispose();
     }
 
@@ -117,30 +128,38 @@ public class ThermoworksBridgeHandler extends BaseBridgeHandler {
         logger.debug("BridgeHandler: Received command {} for channel {}", command, channelUID);
     }
 
+    @Override
+    public void childHandlerInitialized(ThingHandler childHandler, Thing childThing) {
+        String cached = lastPayload;
+        if (cached != null) {
+            scheduler.execute(() -> handlePayload(cached));
+        }
+    }
+
     public @Nullable String fetchCloudData() {
         return fetchCloudData(true);
     }
 
-    public @Nullable String fetchCloudData(boolean includeETag) {
+    public @Nullable String fetchCloudData(boolean isPoll) {
         if (numPollCyclesToWait > 0) {
-            logger.debug("Rate limit exceeded, waiting {} poll cycles", numPollCyclesToWait);
-            numPollCyclesToWait--;
+            if (isPoll) {
+                numPollCyclesToWait--; // a discovery scan must not consume a poll cycle
+            }
             return null;
         }
         try {
             logger.debug("BridgeHandler: Fetching data for all devices...");
             Request request = httpClient.newRequest(API_URL_DEVICES).method(HttpMethod.GET)
                     .headers(h -> h.put(HttpHeader.AUTHORIZATION, "Bearer " + apiKey))
-                    // .header(HttpHeader.AUTHORIZATION, "Bearer " + apiKey)
                     .headers(h -> h.put(HttpHeader.ACCEPT, "application/json"))
-                    // .header(HttpHeader.ACCEPT, "application/json")
                     .timeout(HTTP_TIMEOUT_SECONDS, TimeUnit.SECONDS);
-            if (includeETag && eTag != null) {
-                request.headers(h -> h.put("If-None-Match", eTag));
-                // request.header("If-None-Match", eTag);
+
+            String ifNoneMatch = isPoll ? eTag : null;
+            if (ifNoneMatch != null) {
+                request.headers(h -> h.put(HttpHeader.IF_NONE_MATCH, ifNoneMatch));
             }
             ContentResponse response = request.send();
-            eTag = response.getHeaders().get("ETag");
+            int statusCode = response.getStatus();
 
             if (logger.isTraceEnabled()) {
                 logger.debug("Dumping headers...");
@@ -149,10 +168,21 @@ public class ThermoworksBridgeHandler extends BaseBridgeHandler {
                         .forEach(header -> logger.debug("Response header: {}:{}", header.getName(), header.getValue()));
             }
 
-            int statusCode = response.getStatus();
             if (statusCode == HttpStatus.OK_200) {
+                String body = response.getContentAsString();
+                if (isPoll) {
+                    eTag = response.getHeaders().get(HttpHeader.ETAG);
+                    lastPayload = body;
+                }
                 updateStatus(ThingStatus.ONLINE);
-                return response.getContentAsString();
+                return body;
+            } else if (statusCode == HttpStatus.NOT_MODIFIED_304) {
+                updateStatus(ThingStatus.ONLINE);
+                String cached = lastPayload;
+                if (cached == null) {
+                    eTag = null; // ETag without a payload: force a full fetch next time
+                }
+                return cached;
             } else if (statusCode == HttpStatus.UNAUTHORIZED_401 || statusCode == HttpStatus.FORBIDDEN_403) {
                 updateStatus(ThingStatusDetail.CONFIGURATION_ERROR,
                         "Invalid API Key or unauthorized access (HTTP " + statusCode + ")");
@@ -163,16 +193,17 @@ public class ThermoworksBridgeHandler extends BaseBridgeHandler {
                 updateStatus(ThingStatusDetail.CONFIGURATION_ERROR,
                         "Poll rate exceeded, retry after " + retryAfterStr + " seconds");
                 numPollCyclesToWait = calculatePollCyclesToWait(retryAfterStr);
-            } else if (statusCode == HttpStatus.NOT_MODIFIED_304) {
-                logger.debug("BridgeHandler: Data was not modified since last call (HTTP 304");
-                updateStatus(ThingStatus.ONLINE);
             } else {
                 logger.warn("BridgeHandler: ThermoWorks Cloud API returned unexpected status code: {}", statusCode);
                 updateStatus(ThingStatus.OFFLINE, String.format("Unexpected HTTP status code received %d", statusCode));
             }
-        } catch (InterruptedException | TimeoutException | ExecutionException e) {
-            logger.info("BridgeHandler: Transport exception hitting ThermoWorks Cloud: {}", e.getMessage(), e);
-            updateStatus(ThingStatusDetail.COMMUNICATION_ERROR, e.getMessage());
+        } catch (InterruptedException e) {
+            // stopPolling()/dispose() cancelled this poll; the handler is going away, so don't publish status
+            Thread.currentThread().interrupt();
+            logger.debug("BridgeHandler: Poll interrupted, handler is shutting down");
+        } catch (TimeoutException | ExecutionException e) {
+            logger.debug("BridgeHandler: Communication error with ThermoWorks Cloud: {}", e.getMessage(), e);
+            updateStatus(ThingStatus.OFFLINE, "Communication error with ThermoWorks Cloud: " + e.getMessage());
         }
         return null;
     }
@@ -213,12 +244,17 @@ public class ThermoworksBridgeHandler extends BaseBridgeHandler {
 
     private void pollDeviceStatus() {
         logger.debug("BridgeHandler: Polling ThermoWorks Cloud API for device status...");
-        String devices = fetchCloudData();
-        if (devices != null) {
-            if (logger.isTraceEnabled()) {
-                logger.trace("BridgeHandler: Received device data: {}", devices);
+        try {
+            String devices = fetchCloudData();
+            if (devices != null) {
+                if (logger.isTraceEnabled()) {
+                    logger.trace("BridgeHandler: Received device data: {}", devices);
+                }
+                handlePayload(devices);
             }
-            handlePayload(devices);
+        } catch (Exception e) {
+            logger.info("BridgeHandler: Exception polling ThermoWorks Cloud API: {}", e.getMessage(), e);
+            updateStatus(ThingStatusDetail.COMMUNICATION_ERROR, e.getMessage());
         }
     }
 
@@ -241,72 +277,52 @@ public class ThermoworksBridgeHandler extends BaseBridgeHandler {
                 continue;
             }
             String serialNumber = device.getSerialNumber();
-            if (serialNumber == null || serialNumber.isEmpty()) {
+            if (serialNumber == null || serialNumber.isBlank()) {
                 logger.warn("BridgeHandler: Device serial number is null or empty, cannot update device state");
                 continue;
             }
-            String model = device.getModel() != null ? device.getModel().toUpperCase() : "";
+            String model = device.getModel() != null ? device.getModel().toUpperCase(Locale.ROOT) : "";
             logger.debug("BridgeHandler: Handling device update for model <{}> with serial number {}", model,
                     serialNumber);
 
             ThermoworksDeviceHandler handler = getDeviceHandler(serialNumber);
             if (handler != null) {
                 logger.debug("BridgeHandler: Sending payload to thing handler for serial number {}", serialNumber);
-                determineOnlineStatus(serialNumber, device);
+                device.setIsOnline(
+                        isDeviceOnline(device.getLastUpdated(), device.getTransmitIntervalSeconds(), Instant.now()));
                 handler.handlePayloadUpdate(device);
             }
         }
     }
 
-    private void determineOnlineStatus(String serialNumber, ThermoworksDeviceDTO device) {
-        /*
-         * The API doesn't provide an online/offline status indicator,
-         * so we determine it based on the lastUpdated timestamp
-         * If lastUpdated is not changed in the last OFFLINE_POLL_CYCLES or more poll cycles, set device to offline
-         * If lastUpdated is within last ONLINE_POLL_CYCLES or less poll cycles, set to online
-         */
-        String lastUpdated = device.getLastUpdated();
-        if (lastUpdated == null) {
-            device.setIsOnline(Boolean.FALSE);
-            return;
+    static boolean isDeviceOnline(@Nullable String lastSeen, @Nullable Integer transmitIntervalSeconds, Instant now) {
+        if (lastSeen == null) {
+            return false;
         }
-
-        ZonedDateTime zdtLastUpdated;
+        Instant lastSeenInstant;
         try {
-            zdtLastUpdated = ZonedDateTime.parse(lastUpdated);
+            lastSeenInstant = OffsetDateTime.parse(lastSeen).toInstant();
         } catch (DateTimeParseException e) {
-            logger.info("BridgeHandler: Invalid lastUpdated timestamp for device {}: {}", serialNumber,
-                    device.getLastUpdated());
-            device.setIsOnline(Boolean.FALSE);
-            return;
+            return false;
         }
-        ZonedDateTime zdtNow = ZonedDateTime.now();
-        long secondsSinceLastUpdate = java.time.Duration.between(zdtLastUpdated, zdtNow).getSeconds();
-        long secondsPerPollCycle = refreshIntervalSeconds;
-        long pollCyclesSinceLastUpdate = secondsSinceLastUpdate / secondsPerPollCycle;
-        if (pollCyclesSinceLastUpdate >= OFFLINE_POLL_CYCLES) {
-            logger.debug("BridgeHandler: Device {} is OFFLINE (last updated {} seconds ago [{} poll cycles]",
-                    serialNumber, secondsSinceLastUpdate, pollCyclesSinceLastUpdate);
-            device.setIsOnline(Boolean.FALSE);
-        } else if (pollCyclesSinceLastUpdate <= ONLINE_POLL_CYCLES) {
-            logger.debug("BridgeHandler: Device {} is ONLINE (last updated {} seconds ago [{} poll cycles]",
-                    serialNumber, secondsSinceLastUpdate, pollCyclesSinceLastUpdate);
-            device.setIsOnline(Boolean.TRUE);
-        } else {
-            logger.debug("BridgeHandler: Device {} status is UNKNOWN (last updated {} seconds ago [{} poll cycles])",
-                    serialNumber, secondsSinceLastUpdate, pollCyclesSinceLastUpdate);
-            device.setIsOnline(Boolean.FALSE);
-        }
+        int interval = transmitIntervalSeconds != null && transmitIntervalSeconds > 0 ? transmitIntervalSeconds
+                : DEFAULT_TRANSMIT_INTERVAL_SECONDS;
+        Duration age = Duration.between(lastSeenInstant, now);
+        return age.compareTo(Duration.ofSeconds((long) interval * OFFLINE_AFTER_TRANSMIT_INTERVALS)) < 0;
     }
 
     private @Nullable ThermoworksDeviceHandler getDeviceHandler(String serialNumber) {
         for (Thing thing : getThing().getThings()) {
-            if (serialNumber.equals(thing.getConfiguration().get(CONFIG_SERIALNUMBER))
-                    && thing.getHandler() instanceof ThermoworksDeviceHandler) {
+            if (thing.getHandler() instanceof ThermoworksDeviceHandler && serialNumberMatches(thing, serialNumber)) {
                 logger.debug("BridgeHandler: Found device handler for serialNumber: {}", serialNumber);
                 return (ThermoworksDeviceHandler) thing.getHandler();
             }
         }
         return null;
+    }
+
+    private boolean serialNumberMatches(Thing thing, String serialNumber) {
+        String thingSerial = (String) thing.getConfiguration().get(CONFIG_SERIALNUMBER);
+        return serialNumber.equals(thingSerial.replace(":", "").toLowerCase());
     }
 }

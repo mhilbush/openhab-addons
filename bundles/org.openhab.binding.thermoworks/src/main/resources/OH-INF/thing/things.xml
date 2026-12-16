@@ -26,53 +26,93 @@
 			<channel id="battery-state" typeId="battery-state"/>
 			<channel id="rssi" typeId="rssi"/>
 
-			<channel id="probe1-temperature" typeId="temperature"/>
+			<channel id="probe1-temperature" typeId="temperature">
+				<label>Probe 1 Temperature</label>
+			</channel>
 			<channel id="probe1-label" typeId="label"/>
 			<channel id="probe1-alarm" typeId="alarm"/>
 			<channel id="probe1-alarm-high-enabled" typeId="enabled"/>
-			<channel id="probe1-alarm-high-temperature" typeId="temperature"/>
+			<channel id="probe1-alarm-high-temperature" typeId="temperature">
+				<label>Probe 1 High Alarm Temperature</label>
+			</channel>
 			<channel id="probe1-alarm-high-alarm" typeId="alarm"/>
 			<channel id="probe1-alarm-low-enabled" typeId="enabled"/>
-			<channel id="probe1-alarm-low-temperature" typeId="temperature"/>
+			<channel id="probe1-alarm-low-temperature" typeId="temperature">
+				<label>Probe 1 Low Alarm Temperature</label>
+			</channel>
 			<channel id="probe1-alarm-low-alarm" typeId="alarm"/>
-			<channel id="probe1-minimum-temperature" typeId="temperature"/>
-			<channel id="probe1-maximum-temperature" typeId="temperature"/>
+			<channel id="probe1-minimum-temperature" typeId="temperature">
+				<label>Probe 1 Minimum Temperature</label>
+			</channel>
+			<channel id="probe1-maximum-temperature" typeId="temperature">
+				<label>Probe 1 Maximum Temperature</label>
+			</channel>
 
-			<channel id="probe2-temperature" typeId="temperature"/>
+			<channel id="probe2-temperature" typeId="temperature">
+				<label>Probe 2 Temperature</label>
+			</channel>
 			<channel id="probe2-label" typeId="label"/>
 			<channel id="probe2-alarm" typeId="alarm"/>
 			<channel id="probe2-alarm-high-enabled" typeId="enabled"/>
-			<channel id="probe2-alarm-high-temperature" typeId="temperature"/>
+			<channel id="probe2-alarm-high-temperature" typeId="temperature">
+				<label>Probe 2 High Alarm Temperature</label>
+			</channel>
 			<channel id="probe2-alarm-high-alarm" typeId="alarm"/>
 			<channel id="probe2-alarm-low-enabled" typeId="enabled"/>
-			<channel id="probe2-alarm-low-temperature" typeId="temperature"/>
+			<channel id="probe2-alarm-low-temperature" typeId="temperature">
+				<label>Probe 2 Low Alarm Temperature</label>
+			</channel>
 			<channel id="probe2-alarm-low-alarm" typeId="alarm"/>
-			<channel id="probe2-minimum-temperature" typeId="temperature"/>
-			<channel id="probe2-maximum-temperature" typeId="temperature"/>
+			<channel id="probe2-minimum-temperature" typeId="temperature">
+				<label>Probe 2 Minimum Temperature</label>
+			</channel>
+			<channel id="probe2-maximum-temperature" typeId="temperature">
+				<label>Probe 2 Maximum Temperature</label>
+			</channel>
 
-			<channel id="probe3-temperature" typeId="temperature"/>
+			<channel id="probe3-temperature" typeId="temperature">
+				<label>Probe 3 Temperature</label>
+			</channel>
 			<channel id="probe3-label" typeId="label"/>
 			<channel id="probe3-alarm" typeId="alarm"/>
 			<channel id="probe3-alarm-high-enabled" typeId="enabled"/>
-			<channel id="probe3-alarm-high-temperature" typeId="temperature"/>
+			<channel id="probe3-alarm-high-temperature" typeId="temperature">
+				<label>Probe 3 High Alarm Temperature</label>
+			</channel>
 			<channel id="probe3-alarm-high-alarm" typeId="alarm"/>
 			<channel id="probe3-alarm-low-enabled" typeId="enabled"/>
-			<channel id="probe3-alarm-low-temperature" typeId="temperature"/>
+			<channel id="probe3-alarm-low-temperature" typeId="temperature">
+				<label>Probe 3 Low Alarm Temperature</label>
+			</channel>
 			<channel id="probe3-alarm-low-alarm" typeId="alarm"/>
-			<channel id="probe3-minimum-temperature" typeId="temperature"/>
-			<channel id="probe3-maximum-temperature" typeId="temperature"/>
+			<channel id="probe3-minimum-temperature" typeId="temperature">
+				<label>Probe 3 Minimum Temperature</label>
+			</channel>
+			<channel id="probe3-maximum-temperature" typeId="temperature">
+				<label>Probe 3 Maximum Temperature</label>
+			</channel>
 
-			<channel id="probe4-temperature" typeId="temperature"/>
+			<channel id="probe4-temperature" typeId="temperature">
+				<label>Probe 4 Temperature</label>
+			</channel>
 			<channel id="probe4-label" typeId="label"/>
 			<channel id="probe4-alarm" typeId="alarm"/>
 			<channel id="probe4-alarm-high-enabled" typeId="enabled"/>
-			<channel id="probe4-alarm-high-temperature" typeId="temperature"/>
+			<channel id="probe4-alarm-high-temperature" typeId="temperature">
+				<label>Probe 4 High Alarm Temperature</label>
+			</channel>
 			<channel id="probe4-alarm-high-alarm" typeId="alarm"/>
 			<channel id="probe4-alarm-low-enabled" typeId="enabled"/>
-			<channel id="probe4-alarm-low-temperature" typeId="temperature"/>
+			<channel id="probe4-alarm-low-temperature" typeId="temperature">
+				<label>Probe 4 Low Alarm Temperature</label>
+			</channel>
 			<channel id="probe4-alarm-low-alarm" typeId="alarm"/>
-			<channel id="probe4-minimum-temperature" typeId="temperature"/>
-			<channel id="probe4-maximum-temperature" typeId="temperature"/>
+			<channel id="probe4-minimum-temperature" typeId="temperature">
+				<label>Probe 4 Minimum Temperature</label>
+			</channel>
+			<channel id="probe4-maximum-temperature" typeId="temperature">
+				<label>Probe 4 Maximum Temperature</label>
+			</channel>
 		</channels>
 
 		<representation-property>serialNumber</representation-property>
@@ -94,29 +134,49 @@
 			<channel id="battery-state" typeId="battery-state"/>
 			<channel id="rssi" typeId="rssi"/>
 
-			<channel id="probe1-temperature" typeId="temperature"/>
+			<channel id="probe1-temperature" typeId="temperature">
+				<label>Probe 1 Temperature</label>
+			</channel>
 			<channel id="probe1-label" typeId="label"/>
 			<channel id="probe1-alarm" typeId="alarm"/>
 			<channel id="probe1-alarm-high-enabled" typeId="enabled"/>
-			<channel id="probe1-alarm-high-temperature" typeId="temperature"/>
+			<channel id="probe1-alarm-high-temperature" typeId="temperature">
+				<label>Probe 1 High Alarm Temperature</label>
+			</channel>
 			<channel id="probe1-alarm-high-alarm" typeId="alarm"/>
 			<channel id="probe1-alarm-low-enabled" typeId="enabled"/>
-			<channel id="probe1-alarm-low-temperature" typeId="temperature"/>
+			<channel id="probe1-alarm-low-temperature" typeId="temperature">
+				<label>Probe 1 Low Alarm Temperature</label>
+			</channel>
 			<channel id="probe1-alarm-low-alarm" typeId="alarm"/>
-			<channel id="probe1-minimum-temperature" typeId="temperature"/>
-			<channel id="probe1-maximum-temperature" typeId="temperature"/>
+			<channel id="probe1-minimum-temperature" typeId="temperature">
+				<label>Probe 1 Minimum Temperature</label>
+			</channel>
+			<channel id="probe1-maximum-temperature" typeId="temperature">
+				<label>Probe 1 Maximum Temperature</label>
+			</channel>
 
-			<channel id="probe2-temperature" typeId="temperature"/>
+			<channel id="probe2-temperature" typeId="temperature">
+				<label>Probe 2 Temperature</label>
+			</channel>
 			<channel id="probe2-label" typeId="label"/>
 			<channel id="probe2-alarm" typeId="alarm"/>
 			<channel id="probe2-alarm-high-enabled" typeId="enabled"/>
-			<channel id="probe2-alarm-high-temperature" typeId="temperature"/>
+			<channel id="probe2-alarm-high-temperature" typeId="temperature">
+				<label>Probe 2 High Alarm Temperature</label>
+			</channel>
 			<channel id="probe2-alarm-high-alarm" typeId="alarm"/>
 			<channel id="probe2-alarm-low-enabled" typeId="enabled"/>
-			<channel id="probe2-alarm-low-temperature" typeId="temperature"/>
+			<channel id="probe2-alarm-low-temperature" typeId="temperature">
+				<label>Probe 2 Low Alarm Temperature</label>
+			</channel>
 			<channel id="probe2-alarm-low-alarm" typeId="alarm"/>
-			<channel id="probe2-minimum-temperature" typeId="temperature"/>
-			<channel id="probe2-maximum-temperature" typeId="temperature"/>
+			<channel id="probe2-minimum-temperature" typeId="temperature">
+				<label>Probe 2 Minimum Temperature</label>
+			</channel>
+			<channel id="probe2-maximum-temperature" typeId="temperature">
+				<label>Probe 2 Maximum Temperature</label>
+			</channel>
 		</channels>
 
 		<representation-property>serialNumber</representation-property>
@@ -138,17 +198,27 @@
 			<channel id="battery-state" typeId="battery-state"/>
 			<channel id="rssi" typeId="rssi"/>
 
-			<channel id="probe1-temperature" typeId="temperature"/>
+			<channel id="probe1-temperature" typeId="temperature">
+				<label>Probe 1 Temperature</label>
+			</channel>
 			<channel id="probe1-label" typeId="label"/>
 			<channel id="probe1-alarm" typeId="alarm"/>
 			<channel id="probe1-alarm-high-enabled" typeId="enabled"/>
-			<channel id="probe1-alarm-high-temperature" typeId="temperature"/>
+			<channel id="probe1-alarm-high-temperature" typeId="temperature">
+				<label>Probe 1 High Alarm Temperature</label>
+			</channel>
 			<channel id="probe1-alarm-high-alarm" typeId="alarm"/>
 			<channel id="probe1-alarm-low-enabled" typeId="enabled"/>
-			<channel id="probe1-alarm-low-temperature" typeId="temperature"/>
+			<channel id="probe1-alarm-low-temperature" typeId="temperature">
+				<label>Probe 1 Low Alarm Temperature</label>
+			</channel>
 			<channel id="probe1-alarm-low-alarm" typeId="alarm"/>
-			<channel id="probe1-minimum-temperature" typeId="temperature"/>
-			<channel id="probe1-maximum-temperature" typeId="temperature"/>
+			<channel id="probe1-minimum-temperature" typeId="temperature">
+				<label>Probe 1 Minimum Temperature</label>
+			</channel>
+			<channel id="probe1-maximum-temperature" typeId="temperature">
+				<label>Probe 1 Maximum Temperature</label>
+			</channel>
 		</channels>
 
 		<representation-property>serialNumber</representation-property>
@@ -170,17 +240,27 @@
 			<channel id="battery-state" typeId="battery-state"/>
 			<channel id="rssi" typeId="rssi"/>
 
-			<channel id="probe1-temperature" typeId="temperature"/>
+			<channel id="probe1-temperature" typeId="temperature">
+				<label>Probe 1 Temperature</label>
+			</channel>
 			<channel id="probe1-label" typeId="label"/>
 			<channel id="probe1-alarm" typeId="alarm"/>
 			<channel id="probe1-alarm-high-enabled" typeId="enabled"/>
-			<channel id="probe1-alarm-high-temperature" typeId="temperature"/>
+			<channel id="probe1-alarm-high-temperature" typeId="temperature">
+				<label>Probe 1 High Alarm Temperature</label>
+			</channel>
 			<channel id="probe1-alarm-high-alarm" typeId="alarm"/>
 			<channel id="probe1-alarm-low-enabled" typeId="enabled"/>
-			<channel id="probe1-alarm-low-temperature" typeId="temperature"/>
+			<channel id="probe1-alarm-low-temperature" typeId="temperature">
+				<label>Probe 1 Low Alarm Temperature</label>
+			</channel>
 			<channel id="probe1-alarm-low-alarm" typeId="alarm"/>
-			<channel id="probe1-minimum-temperature" typeId="temperature"/>
-			<channel id="probe1-maximum-temperature" typeId="temperature"/>
+			<channel id="probe1-minimum-temperature" typeId="temperature">
+				<label>Probe 1 Minimum Temperature</label>
+			</channel>
+			<channel id="probe1-maximum-temperature" typeId="temperature">
+				<label>Probe 1 Maximum Temperature</label>
+			</channel>
 		</channels>
 
 		<representation-property>serialNumber</representation-property>
@@ -202,7 +282,9 @@
 			<channel id="battery-state" typeId="battery-state"/>
 			<channel id="rssi" typeId="rssi"/>
 
-			<channel id="probe1-temperature" typeId="temperature"/>
+			<channel id="probe1-temperature" typeId="temperature">
+				<label>Probe 1 Temperature</label>
+			</channel>
 			<channel id="probe1-label" typeId="label"/>
 			<channel id="probe1-alarm" typeId="alarm"/>
 		</channels>

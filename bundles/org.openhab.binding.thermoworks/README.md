@@ -8,14 +8,14 @@ This binding supports a Thermoworks cloud account bridge and individual ThermoWo
 A generic thing type is provided for devices that might be discovered but are not yet supported by the binding.
 Generic devices will have very limited functionality (i.e. one temperature probe that may or may not work).
 
-| Thing Type               | ID           | Description                                                                                      |
-|--------------------------|--------------|--------------------------------------------------------------------------------------------------|
-| ThermoWorks Account      | account      | Bridge thing handling authentication and communication with the ThermoWorks Cloud API.           |
-| ThermoWorks RFX Gateway  | rfx-gateway  | A ThermoWorks RFX Wireless Gateway (supports for one wired probe and multiple wireless probes)   |
-| ThermoWorks RFX Meat     | rfx-meat     | A Thermoworks RFX Wireless Meat probe                                                            |
-| ThermoWorks Signals      | signals      | A ThermoWorks Signals device with 4 temperature probes                                           |
-| ThermoWorks Smoke        | smoke        | A ThermoWorks Smoke device with 2 temperature probes                                             |
-| ThermoWorks Generic      | generic      | The thing type assigned when the model is not recognized/supported by the binding                |
+| Thing Type               | ID           | Description                                                                                        |
+|--------------------------|--------------|----------------------------------------------------------------------------------------------------|
+| ThermoWorks Account      | account      | Bridge thing handling authentication and communication with the ThermoWorks Cloud API.             |
+| ThermoWorks RFX Gateway  | rfx-gateway  | A ThermoWorks RFX Wireless Gateway (supports one wired probe and allows multiple wireless probes)  |
+| ThermoWorks RFX Meat     | rfx-meat     | A Thermoworks RFX Wireless Meat probe                                                              |
+| ThermoWorks Signals      | signals      | A ThermoWorks Signals device with 4 temperature probes                                             |
+| ThermoWorks Smoke        | smoke        | A ThermoWorks Smoke device with 2 temperature probes                                               |
+| ThermoWorks Generic      | generic      | The thing type assigned when the model is not recognized/supported by the binding                  |
 
 ## Discovery
 
@@ -26,7 +26,7 @@ find the ThermoWorks devices in your Thermoworks cloud account that are assigned
 
 ### ThermoWorks Account
 
-The account bridge requires your ThermoWorks cloud API key and a polling interval.
+The account bridge requires your ThermoWorks cloud API key and a refresh interval.
 The API key is created in your Thermoworks Cloud account at cloud.thermoworks.com.
 At the time you create your API key, you can assign one, more than one, or all of your devices to an API key.
 Configuring a fast polling interval may result in rate limiting / throttling of cloud API requests.
@@ -40,9 +40,9 @@ Configuring a fast polling interval may result in rate limiting / throttling of 
 
 Devices are typically discovered automatically, but also can be added manually.
 
-| Parameter      | Type | Required | Description                                                                            |
-|----------------|------|----------|----------------------------------------------------------------------------------------|
-| serialNumber   | Text | Yes      | Unique ThermoWorks device identifier (found in the smartphone app or inbox discovery)  |
+| Parameter      | Type | Required | Description                                                                                                           |
+|----------------|------|----------|-----------------------------------------------------------------------------------------------------------------------|
+| serialNumber   | Text | Yes      | Unique ThermoWorks device identifier (found in the smartphone app or inbox discovery), lower case with no puncuation  |
 
 ## Channels
 
@@ -115,7 +115,7 @@ Probe channels will report UNDEF when the device is offline.
 
 ```openhab
 Bridge thermoworks:account:account "ThermoWorks Account" [ apiKey="sdkswjhdxkjwnecoiweoiwq", refreshIntervalSeconds=60 ] {
-    Thing device signals "My Signals" [ serialNumber="60c971b8ba40" ]
+    Thing signals 60c971b8ba40 "My Signals" [ serialNumber="60c971b8ba40" ]
 }
 ```
 
@@ -123,19 +123,19 @@ Bridge thermoworks:account:account "ThermoWorks Account" [ apiKey="sdkswjhdxkjwn
 
 ```openhab
 // Device Channels
-Number:Dimensionless  Signals_BatteryLevel        "Signals Battery Level [%d %%]"     <battery>     {channel="thermoworks:signals:account:30c922b8db40:battery"}
-Number:Power.         Signals_RSSI                "Signals Signal [%d dBm]"                          {channel="thermoworks:signals:account:30c922b8db40:rssi"}
-Switch                Signals_Online              "Signals Online [%s]"                          {channel="thermoworks:signals:account:30c922b8db40:online"}
+Number:Dimensionless  Signals_BatteryLevel        "Signals Battery Level [%d %%]"     <battery>     {channel="thermoworks:signals:account:60c971b8ba40:battery-level"}
+Number:Power          Signals_RSSI                "Signals Signal [%d dBm]"                          {channel="thermoworks:signals:account:60c971b8ba40:rssi"}
+Switch                Signals_Online              "Signals Online [%s]"                          {channel="thermoworks:signals:account:60c971b8ba40:online"}
 
 // Probe 1 Channels
-Number:Temperature    Signals_Probe1_Temperature  "Probe 1 Temperature [%.1f °F]"  <temperature>  {channel="thermoworks:signals:account:30c922b8db40:probe1-temperature"}
-Switch                Signals_Probe1_Alarm        "Probe 1 Alarm [%s]"             <alarm>        {channel="thermoworks:signals:account:30c922b8db40:probe1-alarm"}
-String                Signals_Probe1_Label        "Probe 1 Label [%s]"             <text>         {channel="thermoworks:signals:account:30c922b8db40:probe1-label"}
+Number:Temperature    Signals_Probe1_Temperature  "Probe 1 Temperature [%.1f °F]"  <temperature>  {channel="thermoworks:signals:account:60c971b8ba40:probe1-temperature"}
+Switch                Signals_Probe1_Alarm        "Probe 1 Alarm [%s]"             <alarm>        {channel="thermoworks:signals:account:60c971b8ba40:probe1-alarm"}
+String                Signals_Probe1_Label        "Probe 1 Label [%s]"             <text>         {channel="thermoworks:signals:account:60c971b8ba40:probe1-label"}
 
 // Probe 2 Channels
-Number:Temperature    Signals_Probe2_Temp         "Probe 2 Temperature [%.1f °F]"  <temperature>  {channel="thermoworks:signals:account:30c922b8db40:probe2-temperature"}
-Switch                Signals_Probe2_Alarm        "Probe 2 Alarm [%s]"             <alarm>        {channel="thermoworks:signals:account:30c922b8db40:probe2-alarm"}
-String                Signals_Probe2_Label        "Probe 2 Label [%s]"             <text>         {channel="thermoworks:signals:account:30c922b8db40:probe2-label"}
+Number:Temperature    Signals_Probe2_Temp         "Probe 2 Temperature [%.1f °F]"  <temperature>  {channel="thermoworks:signals:account:60c971b8ba40:probe2-temperature"}
+Switch                Signals_Probe2_Alarm        "Probe 2 Alarm [%s]"             <alarm>        {channel="thermoworks:signals:account:60c971b8ba40:probe2-alarm"}
+String                Signals_Probe2_Label        "Probe 2 Label [%s]"             <text>         {channel="thermoworks:signals:account:60c971b8ba40:probe2-label"}
 ```
 
 ### `thermoworks.sitemap`

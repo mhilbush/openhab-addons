@@ -178,11 +178,14 @@ public class ThermoworksDeviceHandler extends BaseThingHandler {
         String maxTemperatureChannelId = CHANNEL_PROBE_PREFIX + probeIndex + CHANNEL_PROBE_MAX_TEMP_SUFFIX;
 
         Unit<Temperature> tempUnit;
-        if (probe.getStatus() == null || NO_PROBE.equals(probe.getStatus())) {
+        String probeStatus = probe.getStatus();
+        if (probeStatus == null || NO_PROBE.equals(probeStatus)) {
             logger.debug("No probe detected on channel {} for device: {}", probeIndex, serialNumber);
             updateState(temperatureChannelId, UnDefType.UNDEF);
             updateState(labelChannelId, UnDefType.UNDEF);
             updateState(alarmChannelId, UnDefType.UNDEF);
+            updateState(minTemperatureChannelId, UnDefType.UNDEF);
+            updateState(maxTemperatureChannelId, UnDefType.UNDEF);
             return;
         } else {
             Double tempValue = probe.getCurrentTemperature();
@@ -191,6 +194,8 @@ public class ThermoworksDeviceHandler extends BaseThingHandler {
                 updateState(temperatureChannelId, UnDefType.UNDEF);
                 updateState(labelChannelId, UnDefType.UNDEF);
                 updateState(alarmChannelId, UnDefType.UNDEF);
+                updateState(minTemperatureChannelId, UnDefType.UNDEF);
+                updateState(maxTemperatureChannelId, UnDefType.UNDEF);
                 return;
             }
             updateState(temperatureChannelId, isOnline ? new QuantityType<>(tempValue, tempUnit) : UnDefType.UNDEF);

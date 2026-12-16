@@ -56,6 +56,9 @@ public class ThermoworksDeviceDTO {
     @SerializedName("lastSeen")
     private String lastUpdated;
 
+    @SerializedName("transmitIntervalSeconds")
+    private Integer transmitIntervalSeconds;
+
     @SerializedName(value = "channels", alternate = { "probes" })
     private List<ThermoworksProbeDTO> probes;
 
@@ -136,6 +139,10 @@ public class ThermoworksDeviceDTO {
 
     public String getLastUpdated() {
         return lastUpdated;
+    }
+
+    public Integer getTransmitIntervalSeconds() {
+        return transmitIntervalSeconds;
     }
 
     public void setLastUpdated(String lastUpdated) {

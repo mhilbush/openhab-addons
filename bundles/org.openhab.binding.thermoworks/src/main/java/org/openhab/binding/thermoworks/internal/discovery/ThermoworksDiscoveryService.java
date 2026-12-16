@@ -33,6 +33,11 @@ import org.slf4j.LoggerFactory;
 
 import com.google.gson.Gson;
 
+/**
+ * ThermoworksDiscoveryService
+ *
+ * @author Mark Hilbush - Initial contribution
+ */
 @NonNullByDefault
 public class ThermoworksDiscoveryService extends AbstractDiscoveryService {
 
