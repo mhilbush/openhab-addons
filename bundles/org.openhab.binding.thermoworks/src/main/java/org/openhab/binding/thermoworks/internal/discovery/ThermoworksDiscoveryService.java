@@ -16,6 +16,7 @@ import static org.openhab.binding.thermoworks.internal.ThermoworksBindingConstan
 
 import java.time.Instant;
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 
 import org.eclipse.jdt.annotation.NonNullByDefault;
@@ -66,7 +67,7 @@ public class ThermoworksDiscoveryService extends AbstractDiscoveryService {
 
     public void discoverDevice(ThingUID bridgeUID, ThermoworksDeviceDTO deviceDto) {
         String serialNumber = deviceDto.getSerialNumber();
-        String model = deviceDto.getModel() != null ? deviceDto.getModel().toUpperCase() : "";
+        String model = deviceDto.getModel() != null ? deviceDto.getModel().toUpperCase(Locale.ROOT) : "";
         String firmwareVersion = deviceDto.getFirmwareVersion() != null ? deviceDto.getFirmwareVersion() : "Unknown";
 
         if (serialNumber == null || serialNumber.isEmpty()) {
@@ -82,6 +83,9 @@ public class ThermoworksDiscoveryService extends AbstractDiscoveryService {
         } else if (MODELS_RFX_MEAT.contains(model)) {
             deviceUID = new ThingUID(THING_TYPE_RFX_MEAT_PROBE, bridgeUID, serialNumber);
             labelName = "ThermoWorks RFX MEAT Wireless Probe (" + deviceDto.getName() + ")";
+        } else if (MODELS_RFX_MEAT_MINI.contains(model)) {
+            deviceUID = new ThingUID(THING_TYPE_RFX_MEAT_MINI_PROBE, bridgeUID, serialNumber);
+            labelName = "ThermoWorks RFX MEAT MINI Wireless Probe (" + deviceDto.getName() + ")";
         } else if (MODELS_SIGNALS.contains(model)) {
             deviceUID = new ThingUID(THING_TYPE_SIGNALS, bridgeUID, serialNumber);
             labelName = "ThermoWorks Signals (" + deviceDto.getName() + ")";
@@ -96,6 +100,7 @@ public class ThermoworksDiscoveryService extends AbstractDiscoveryService {
         Map<String, Object> properties = new HashMap<>();
         properties.put(CONFIG_SERIALNUMBER, serialNumber);
         properties.put(PROPERTY_MODEL, model);
+        properties.put(PROPERTY_NUM_PROBES, deviceDto.getProbes().size());
         properties.put(PROPERTY_FIRMWARE_VERSION, firmwareVersion);
 
         DiscoveryResult result = DiscoveryResultBuilder.create(deviceUID).withLabel(labelName)

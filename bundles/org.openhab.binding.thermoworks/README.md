@@ -1,6 +1,6 @@
 # ThermoWorks Binding
 
-This binding integrates ThermoWorks WiFi-enabled thermometers (such as RFX Gateway/Meat, Signals and Smoke via Thermoworks cloud) into openHAB.
+This binding integrates ThermoWorks WiFi thermometers (Signals and Smoke) and wireless thermometers (RFX Gateway and RFX Meat) through the ThermoWorks Cloud API.
 
 ## Supported Things
 
@@ -8,14 +8,17 @@ This binding supports a Thermoworks cloud account bridge and individual ThermoWo
 A generic thing type is provided for devices that might be discovered but are not yet supported by the binding.
 Generic devices will have very limited functionality (i.e. one temperature probe that may or may not work).
 
-| Thing Type               | ID           | Description                                                                                        |
-|--------------------------|--------------|----------------------------------------------------------------------------------------------------|
-| ThermoWorks Account      | account      | Bridge thing handling authentication and communication with the ThermoWorks Cloud API.             |
-| ThermoWorks RFX Gateway  | rfx-gateway  | A ThermoWorks RFX Wireless Gateway (supports one wired probe and allows multiple wireless probes)  |
-| ThermoWorks RFX Meat     | rfx-meat     | A Thermoworks RFX Wireless Meat probe                                                              |
-| ThermoWorks Signals      | signals      | A ThermoWorks Signals device with 4 temperature probes                                             |
-| ThermoWorks Smoke        | smoke        | A ThermoWorks Smoke device with 2 temperature probes                                               |
-| ThermoWorks Generic      | generic      | The thing type assigned when the model is not recognized/supported by the binding                  |
+| Thing Type                | ID           | Description                                                                                                   |
+|---------------------------|--------------|---------------------------------------------------------------------------------------------------------------|
+| ThermoWorks Account       | account      | Bridge thing handling authentication and communication with the ThermoWorks Cloud API.                        |
+| ThermoWorks RFX Gateway   | rfx-gateway  | A WiFi gateway that relays RFX Meat wireless probe data to the ThermoWorks Cloud, with one wired probe input  |
+| ThermoWorks RFX Meat      | rfx-meat     | An RFX Meat Wireless probe                                                                                    |
+| ThermoWorks RFX Meat Mini | rfx-meat     | An RFX Meat Mini Wireless probe                                                                               |
+| ThermoWorks Signals       | signals      | A Signals device with 4 temperature probes                                                                    |
+| ThermoWorks Smoke         | smoke        | A Smoke device with 2 temperature probes                                                                      |
+| ThermoWorks Generic       | generic      | A thing type assigned when the model is not recognized/supported by the binding                               |
+
+Note: RFX Meat probes communicate through the RFX Gateway but are separate things; the gateway thing reports only its own wired probe.
 
 ## Discovery
 
@@ -30,6 +33,9 @@ The account bridge requires your ThermoWorks cloud API key and a refresh interva
 The API key is created in your Thermoworks Cloud account at cloud.thermoworks.com.
 At the time you create your API key, you can assign one, more than one, or all of your devices to an API key.
 Configuring a fast polling interval may result in rate limiting / throttling of cloud API requests.
+Each refresh makes one request to the ThermoWorks Cloud.
+Accounts have per-minute and per-day request limits (for example 4 per minute and 3000 per day on the free tier), so intervals under about 30 seconds can exhaust the daily limit.
+The binding logs a warning when the configured interval is too aggressive for your account.
 
 | Parameter              | Type    | Required   | Default | Description                                             |
 |------------------------|---------|------------|---------|---------------------------------------------------------|
@@ -40,9 +46,9 @@ Configuring a fast polling interval may result in rate limiting / throttling of 
 
 Devices are typically discovered automatically, but also can be added manually.
 
-| Parameter      | Type | Required | Description                                                                                                           |
-|----------------|------|----------|-----------------------------------------------------------------------------------------------------------------------|
-| serialNumber   | Text | Yes      | Unique ThermoWorks device identifier (found in the smartphone app or inbox discovery), lower case with no puncuation  |
+| Parameter      | Type | Required | Description                                                                                                                                                         |
+|----------------|------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| serialNumber   | Text | Yes      | Unique ThermoWorks device identifier (found in the smartphone app or inbox discovery). Not case sensitive; colons are ignored (CC:87:09:BE:42:F5 and cc8709be42f5 are equivalent)  |
 
 ## Channels
 

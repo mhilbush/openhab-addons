@@ -22,7 +22,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.openhab.binding.thermoworks.internal.dto.ThermoworksDeviceDTO;
 import org.openhab.binding.thermoworks.internal.dto.ThermoworksProbeDTO;
-import org.openhab.core.library.types.DecimalType;
 import org.openhab.core.library.types.OnOffType;
 import org.openhab.core.library.types.QuantityType;
 import org.openhab.core.library.types.StringType;
@@ -35,7 +34,7 @@ import org.openhab.core.thing.binding.ThingHandlerCallback;
 import org.openhab.core.thing.binding.builder.ThingBuilder;
 
 /**
- * a
+ *
  * ThermoworksDeviceHandlerTest
  *
  * @author Mark Hilbush - Initial contribution
@@ -68,7 +67,8 @@ public class ThermoworksDeviceHandlerTest {
 
         handler.handlePayloadUpdate(deviceDto);
 
-        verify(callback).stateUpdated(eq(new ChannelUID(thingUID, CHANNEL_BATTERYLEVEL)), eq(new DecimalType(66)));
+        verify(callback).stateUpdated(eq(new ChannelUID(thingUID, CHANNEL_BATTERYLEVEL)),
+                eq(new QuantityType<>(66, Units.PERCENT)));
         verify(callback).stateUpdated(eq(new ChannelUID(thingUID, CHANNEL_BATTERY_STATE)),
                 eq(new StringType("charging")));
         verify(callback).stateUpdated(eq(new ChannelUID(thingUID, CHANNEL_RSSI)),
@@ -99,6 +99,7 @@ public class ThermoworksDeviceHandlerTest {
         ThermoworksProbeDTO probe = new ThermoworksProbeDTO();
         probe.setStatus("NORMAL");
         probe.setLabel("Brisket");
+        probe.setEnabled(true);
         probe.setCurrentTemperature(194.8);
         probe.setTemperatureUnit("F");
         probe.setIsAlarmTriggered(true);

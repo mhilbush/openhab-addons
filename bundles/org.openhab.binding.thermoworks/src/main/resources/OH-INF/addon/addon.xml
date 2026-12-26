@@ -5,7 +5,7 @@
 
 	<type>binding</type>
 	<name>Thermoworks Binding</name>
-	<description>Thermoworks devices</description>
+	<description>Monitors Thermoworks WiFi thermometers and RFX wireless temperature probes.</description>
 	<connection>cloud</connection>
 
 </addon:addon>

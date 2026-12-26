@@ -13,8 +13,10 @@
 package org.openhab.binding.thermoworks.internal.dto;
 
 import java.util.List;
+import java.util.Locale;
 
 import org.eclipse.jdt.annotation.NonNull;
+import org.eclipse.jdt.annotation.Nullable;
 
 import com.google.gson.annotations.SerializedName;
 
@@ -66,7 +68,7 @@ public class ThermoworksDeviceDTO {
     }
 
     public String getSerialNumber() {
-        return serialNumber != null ? serialNumber.replace(":", "").toLowerCase() : null;
+        return normalizeSerial(serialNumber);
     }
 
     public String getSerialNumberRaw() {
@@ -155,5 +157,15 @@ public class ThermoworksDeviceDTO {
 
     public void setProbes(List<ThermoworksProbeDTO> probes) {
         this.probes = probes;
+    }
+
+    /**
+     * Normalizes the serial number by removing colons and converting to lowercase.
+     *
+     * @param raw the raw serial number
+     * @return the normalized serial number or null if the input is null
+     */
+    public static @Nullable String normalizeSerial(String raw) {
+        return raw == null ? null : raw.replace(":", "").trim().toLowerCase(Locale.ROOT);
     }
 }

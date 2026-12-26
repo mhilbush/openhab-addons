@@ -18,6 +18,7 @@
 		</supported-bridge-type-refs>
 		<label>ThermoWorks Signals</label>
 		<description>4-Channel Wi-Fi &amp; Bluetooth BBQ Alarm Thermometer</description>
+		<semantic-equipment-tag>TemperatureSensor</semantic-equipment-tag>
 
 		<channels>
 			<channel id="online" typeId="online"/>
@@ -29,88 +30,136 @@
 			<channel id="probe1-temperature" typeId="temperature">
 				<label>Probe 1 Temperature</label>
 			</channel>
-			<channel id="probe1-label" typeId="label"/>
-			<channel id="probe1-alarm" typeId="alarm"/>
-			<channel id="probe1-alarm-high-enabled" typeId="enabled"/>
-			<channel id="probe1-alarm-high-temperature" typeId="temperature">
+			<channel id="probe1-label" typeId="label">
+				<label>Probe 1 Label</label>
+			</channel>
+			<channel id="probe1-alarm" typeId="alarm">
+				<label>Probe 1 Alarm Triggered</label>
+			</channel>
+			<channel id="probe1-alarm-high-enabled" typeId="enabled">
+				<label>Probe 1 High Alarm Enabled</label>
+			</channel>
+			<channel id="probe1-alarm-high-temperature" typeId="alarm-temperature-limit">
 				<label>Probe 1 High Alarm Temperature</label>
 			</channel>
-			<channel id="probe1-alarm-high-alarm" typeId="alarm"/>
-			<channel id="probe1-alarm-low-enabled" typeId="enabled"/>
-			<channel id="probe1-alarm-low-temperature" typeId="temperature">
+			<channel id="probe1-alarm-high-alarm" typeId="alarm">
+				<label>Probe 1 High Alarm Triggered</label>
+			</channel>
+			<channel id="probe1-alarm-low-enabled" typeId="enabled">
+				<label>Probe 1 Low Alarm Enabled</label>
+			</channel>
+			<channel id="probe1-alarm-low-temperature" typeId="alarm-temperature-limit">
 				<label>Probe 1 Low Alarm Temperature</label>
 			</channel>
-			<channel id="probe1-alarm-low-alarm" typeId="alarm"/>
-			<channel id="probe1-minimum-temperature" typeId="temperature">
+			<channel id="probe1-alarm-low-alarm" typeId="alarm">
+				<label>Probe 1 Low Alarm Triggered</label>
+			</channel>
+			<channel id="probe1-minimum-temperature" typeId="min-max-temperature">
 				<label>Probe 1 Minimum Temperature</label>
 			</channel>
-			<channel id="probe1-maximum-temperature" typeId="temperature">
+			<channel id="probe1-maximum-temperature" typeId="min-max-temperature">
 				<label>Probe 1 Maximum Temperature</label>
 			</channel>
 
 			<channel id="probe2-temperature" typeId="temperature">
 				<label>Probe 2 Temperature</label>
 			</channel>
-			<channel id="probe2-label" typeId="label"/>
-			<channel id="probe2-alarm" typeId="alarm"/>
-			<channel id="probe2-alarm-high-enabled" typeId="enabled"/>
-			<channel id="probe2-alarm-high-temperature" typeId="temperature">
+			<channel id="probe2-label" typeId="label">
+				<label>Probe 2 Label</label>
+			</channel>
+			<channel id="probe2-alarm" typeId="alarm">
+				<label>Probe 2 Alarm Triggered</label>
+			</channel>
+			<channel id="probe2-alarm-high-enabled" typeId="enabled">
+				<label>Probe 2 High Alarm Enabled</label>
+			</channel>
+			<channel id="probe2-alarm-high-temperature" typeId="alarm-temperature-limit">
 				<label>Probe 2 High Alarm Temperature</label>
 			</channel>
-			<channel id="probe2-alarm-high-alarm" typeId="alarm"/>
-			<channel id="probe2-alarm-low-enabled" typeId="enabled"/>
-			<channel id="probe2-alarm-low-temperature" typeId="temperature">
+			<channel id="probe2-alarm-high-alarm" typeId="alarm">
+				<label>Probe 2 High Alarm Triggered</label>
+			</channel>
+			<channel id="probe2-alarm-low-enabled" typeId="enabled">
+				<label>Probe 2 Low Alarm Enabled</label>
+			</channel>
+			<channel id="probe2-alarm-low-temperature" typeId="alarm-temperature-limit">
 				<label>Probe 2 Low Alarm Temperature</label>
 			</channel>
-			<channel id="probe2-alarm-low-alarm" typeId="alarm"/>
-			<channel id="probe2-minimum-temperature" typeId="temperature">
+			<channel id="probe2-alarm-low-alarm" typeId="alarm">
+				<label>Probe 2 Low Alarm Triggered</label>
+			</channel>
+			<channel id="probe2-minimum-temperature" typeId="min-max-temperature">
 				<label>Probe 2 Minimum Temperature</label>
 			</channel>
-			<channel id="probe2-maximum-temperature" typeId="temperature">
+			<channel id="probe2-maximum-temperature" typeId="min-max-temperature">
 				<label>Probe 2 Maximum Temperature</label>
 			</channel>
 
 			<channel id="probe3-temperature" typeId="temperature">
 				<label>Probe 3 Temperature</label>
 			</channel>
-			<channel id="probe3-label" typeId="label"/>
-			<channel id="probe3-alarm" typeId="alarm"/>
-			<channel id="probe3-alarm-high-enabled" typeId="enabled"/>
-			<channel id="probe3-alarm-high-temperature" typeId="temperature">
+			<channel id="probe3-label" typeId="label">
+				<label>Probe 3 Label</label>
+			</channel>
+			<channel id="probe3-alarm" typeId="alarm">
+				<label>Probe 3 Alarm Triggered</label>
+			</channel>
+			<channel id="probe3-alarm-high-enabled" typeId="enabled">
+				<label>Probe 3 High Alarm Enabled</label>
+			</channel>
+			<channel id="probe3-alarm-high-temperature" typeId="alarm-temperature-limit">
 				<label>Probe 3 High Alarm Temperature</label>
 			</channel>
-			<channel id="probe3-alarm-high-alarm" typeId="alarm"/>
-			<channel id="probe3-alarm-low-enabled" typeId="enabled"/>
-			<channel id="probe3-alarm-low-temperature" typeId="temperature">
+			<channel id="probe3-alarm-high-alarm" typeId="alarm">
+				<label>Probe 3 High Alarm Triggered</label>
+			</channel>
+			<channel id="probe3-alarm-low-enabled" typeId="enabled">
+				<label>Probe 3 Low Alarm Enabled</label>
+			</channel>
+			<channel id="probe3-alarm-low-temperature" typeId="alarm-temperature-limit">
 				<label>Probe 3 Low Alarm Temperature</label>
 			</channel>
-			<channel id="probe3-alarm-low-alarm" typeId="alarm"/>
-			<channel id="probe3-minimum-temperature" typeId="temperature">
+			<channel id="probe3-alarm-low-alarm" typeId="alarm">
+				<label>Probe 3 Low Alarm Triggered</label>
+			</channel>
+			<channel id="probe3-minimum-temperature" typeId="min-max-temperature">
 				<label>Probe 3 Minimum Temperature</label>
 			</channel>
-			<channel id="probe3-maximum-temperature" typeId="temperature">
+			<channel id="probe3-maximum-temperature" typeId="min-max-temperature">
 				<label>Probe 3 Maximum Temperature</label>
 			</channel>
 
 			<channel id="probe4-temperature" typeId="temperature">
 				<label>Probe 4 Temperature</label>
 			</channel>
-			<channel id="probe4-label" typeId="label"/>
-			<channel id="probe4-alarm" typeId="alarm"/>
-			<channel id="probe4-alarm-high-enabled" typeId="enabled"/>
-			<channel id="probe4-alarm-high-temperature" typeId="temperature">
+			<channel id="probe4-label" typeId="label">
+				<label>Probe 4 Label</label>
+			</channel>
+			<channel id="probe4-alarm" typeId="alarm">
+				<label>Probe 4 Alarm Triggered</label>
+			</channel>
+			<channel id="probe4-alarm-high-enabled" typeId="enabled">
+				<label>Probe 4 High Alarm Enabled</label>
+			</channel>
+			<channel id="probe4-alarm-high-temperature" typeId="alarm-temperature-limit">
 				<label>Probe 4 High Alarm Temperature</label>
 			</channel>
-			<channel id="probe4-alarm-high-alarm" typeId="alarm"/>
-			<channel id="probe4-alarm-low-enabled" typeId="enabled"/>
-			<channel id="probe4-alarm-low-temperature" typeId="temperature">
+			<channel id="probe4-alarm-high-alarm" typeId="alarm">
+				<label>Probe 4 High Alarm Triggered</label>
+			</channel>
+			<channel id="probe4-alarm-low-enabled" typeId="enabled">
+				<label>Probe 4 Low Alarm Enabled</label>
+			</channel>
+			<channel id="probe4-alarm-low-temperature" typeId="alarm-temperature-limit">
 				<label>Probe 4 Low Alarm Temperature</label>
 			</channel>
-			<channel id="probe4-alarm-low-alarm" typeId="alarm"/>
-			<channel id="probe4-minimum-temperature" typeId="temperature">
+			<channel id="probe4-alarm-low-alarm" typeId="alarm">
+				<label>Probe 4 Low Alarm Triggered</label>
+			</channel>
+			<channel id="probe4-minimum-temperature" typeId="min-max-temperature">
 				<label>Probe 4 Minimum Temperature</label>
 			</channel>
-			<channel id="probe4-maximum-temperature" typeId="temperature">
+			<channel id="probe4-maximum-temperature" typeId="min-max-temperature">
 				<label>Probe 4 Maximum Temperature</label>
 			</channel>
 		</channels>
@@ -126,6 +175,7 @@
 		</supported-bridge-type-refs>
 		<label>ThermoWorks Smoke</label>
 		<description>2-Channel BBQ Alarm Thermometer</description>
+		<semantic-equipment-tag>TemperatureSensor</semantic-equipment-tag>
 
 		<channels>
 			<channel id="online" typeId="online"/>
@@ -137,44 +187,68 @@
 			<channel id="probe1-temperature" typeId="temperature">
 				<label>Probe 1 Temperature</label>
 			</channel>
-			<channel id="probe1-label" typeId="label"/>
-			<channel id="probe1-alarm" typeId="alarm"/>
-			<channel id="probe1-alarm-high-enabled" typeId="enabled"/>
-			<channel id="probe1-alarm-high-temperature" typeId="temperature">
+			<channel id="probe1-label" typeId="label">
+				<label>Probe 1 Label</label>
+			</channel>
+			<channel id="probe1-alarm" typeId="alarm">
+				<label>Probe 1 Alarm Triggered</label>
+			</channel>
+			<channel id="probe1-alarm-high-enabled" typeId="enabled">
+				<label>Probe 1 High Alarm Enabled</label>
+			</channel>
+			<channel id="probe1-alarm-high-temperature" typeId="alarm-temperature-limit">
 				<label>Probe 1 High Alarm Temperature</label>
 			</channel>
-			<channel id="probe1-alarm-high-alarm" typeId="alarm"/>
-			<channel id="probe1-alarm-low-enabled" typeId="enabled"/>
-			<channel id="probe1-alarm-low-temperature" typeId="temperature">
+			<channel id="probe1-alarm-high-alarm" typeId="alarm">
+				<label>Probe 1 High Alarm Triggered</label>
+			</channel>
+			<channel id="probe1-alarm-low-enabled" typeId="enabled">
+				<label>Probe 1 Low Alarm Enabled</label>
+			</channel>
+			<channel id="probe1-alarm-low-temperature" typeId="alarm-temperature-limit">
 				<label>Probe 1 Low Alarm Temperature</label>
 			</channel>
-			<channel id="probe1-alarm-low-alarm" typeId="alarm"/>
-			<channel id="probe1-minimum-temperature" typeId="temperature">
+			<channel id="probe1-alarm-low-alarm" typeId="alarm">
+				<label>Probe 1 Low Alarm Triggered</label>
+			</channel>
+			<channel id="probe1-minimum-temperature" typeId="min-max-temperature">
 				<label>Probe 1 Minimum Temperature</label>
 			</channel>
-			<channel id="probe1-maximum-temperature" typeId="temperature">
+			<channel id="probe1-maximum-temperature" typeId="min-max-temperature">
 				<label>Probe 1 Maximum Temperature</label>
 			</channel>
 
 			<channel id="probe2-temperature" typeId="temperature">
 				<label>Probe 2 Temperature</label>
 			</channel>
-			<channel id="probe2-label" typeId="label"/>
-			<channel id="probe2-alarm" typeId="alarm"/>
-			<channel id="probe2-alarm-high-enabled" typeId="enabled"/>
-			<channel id="probe2-alarm-high-temperature" typeId="temperature">
+			<channel id="probe2-label" typeId="label">
+				<label>Probe 2 Label</label>
+			</channel>
+			<channel id="probe2-alarm" typeId="alarm">
+				<label>Probe 2 Alarm Triggered</label>
+			</channel>
+			<channel id="probe2-alarm-high-enabled" typeId="enabled">
+				<label>Probe 2 High Alarm Enabled</label>
+			</channel>
+			<channel id="probe2-alarm-high-temperature" typeId="alarm-temperature-limit">
 				<label>Probe 2 High Alarm Temperature</label>
 			</channel>
-			<channel id="probe2-alarm-high-alarm" typeId="alarm"/>
-			<channel id="probe2-alarm-low-enabled" typeId="enabled"/>
-			<channel id="probe2-alarm-low-temperature" typeId="temperature">
+			<channel id="probe2-alarm-high-alarm" typeId="alarm">
+				<label>Probe 2 High Alarm Triggered</label>
+			</channel>
+			<channel id="probe2-alarm-low-enabled" typeId="enabled">
+				<label>Probe 2 Low Alarm Enabled</label>
+			</channel>
+			<channel id="probe2-alarm-low-temperature" typeId="alarm-temperature-limit">
 				<label>Probe 2 Low Alarm Temperature</label>
 			</channel>
-			<channel id="probe2-alarm-low-alarm" typeId="alarm"/>
-			<channel id="probe2-minimum-temperature" typeId="temperature">
+			<channel id="probe2-alarm-low-alarm" typeId="alarm">
+				<label>Probe 2 Low Alarm Triggered</label>
+			</channel>
+			<channel id="probe2-minimum-temperature" typeId="min-max-temperature">
 				<label>Probe 2 Minimum Temperature</label>
 			</channel>
-			<channel id="probe2-maximum-temperature" typeId="temperature">
+			<channel id="probe2-maximum-temperature" typeId="min-max-temperature">
 				<label>Probe 2 Maximum Temperature</label>
 			</channel>
 		</channels>
@@ -190,6 +264,7 @@
 		</supported-bridge-type-refs>
 		<label>ThermoWorks RFX Gateway</label>
 		<description>Radio Frequency Hub for wireless RFX probes</description>
+		<semantic-equipment-tag>TemperatureSensor</semantic-equipment-tag>
 
 		<channels>
 			<channel id="online" typeId="online"/>
@@ -199,25 +274,25 @@
 			<channel id="rssi" typeId="rssi"/>
 
 			<channel id="probe1-temperature" typeId="temperature">
-				<label>Probe 1 Temperature</label>
+				<label>Temperature</label>
 			</channel>
 			<channel id="probe1-label" typeId="label"/>
 			<channel id="probe1-alarm" typeId="alarm"/>
 			<channel id="probe1-alarm-high-enabled" typeId="enabled"/>
-			<channel id="probe1-alarm-high-temperature" typeId="temperature">
-				<label>Probe 1 High Alarm Temperature</label>
+			<channel id="probe1-alarm-high-temperature" typeId="alarm-temperature-limit">
+				<label>High Alarm Temperature</label>
 			</channel>
 			<channel id="probe1-alarm-high-alarm" typeId="alarm"/>
 			<channel id="probe1-alarm-low-enabled" typeId="enabled"/>
-			<channel id="probe1-alarm-low-temperature" typeId="temperature">
-				<label>Probe 1 Low Alarm Temperature</label>
+			<channel id="probe1-alarm-low-temperature" typeId="alarm-temperature-limit">
+				<label>Low Alarm Temperature</label>
 			</channel>
 			<channel id="probe1-alarm-low-alarm" typeId="alarm"/>
-			<channel id="probe1-minimum-temperature" typeId="temperature">
-				<label>Probe 1 Minimum Temperature</label>
+			<channel id="probe1-minimum-temperature" typeId="min-max-temperature">
+				<label>Minimum Temperature</label>
 			</channel>
-			<channel id="probe1-maximum-temperature" typeId="temperature">
-				<label>Probe 1 Maximum Temperature</label>
+			<channel id="probe1-maximum-temperature" typeId="min-max-temperature">
+				<label>Maximum Temperature</label>
 			</channel>
 		</channels>
 
@@ -232,6 +307,7 @@
 		</supported-bridge-type-refs>
 		<label>ThermoWorks RFX MEAT Probe</label>
 		<description>Wireless High-Temperature Insertion Meat Probe</description>
+		<semantic-equipment-tag>TemperatureSensor</semantic-equipment-tag>
 
 		<channels>
 			<channel id="online" typeId="online"/>
@@ -241,25 +317,68 @@
 			<channel id="rssi" typeId="rssi"/>
 
 			<channel id="probe1-temperature" typeId="temperature">
-				<label>Probe 1 Temperature</label>
+				<label>Temperature</label>
 			</channel>
 			<channel id="probe1-label" typeId="label"/>
 			<channel id="probe1-alarm" typeId="alarm"/>
 			<channel id="probe1-alarm-high-enabled" typeId="enabled"/>
-			<channel id="probe1-alarm-high-temperature" typeId="temperature">
-				<label>Probe 1 High Alarm Temperature</label>
+			<channel id="probe1-alarm-high-temperature" typeId="alarm-temperature-limit">
+				<label>High Alarm Temperature</label>
 			</channel>
 			<channel id="probe1-alarm-high-alarm" typeId="alarm"/>
 			<channel id="probe1-alarm-low-enabled" typeId="enabled"/>
-			<channel id="probe1-alarm-low-temperature" typeId="temperature">
-				<label>Probe 1 Low Alarm Temperature</label>
+			<channel id="probe1-alarm-low-temperature" typeId="alarm-temperature-limit">
+				<label>Low Alarm Temperature</label>
 			</channel>
 			<channel id="probe1-alarm-low-alarm" typeId="alarm"/>
-			<channel id="probe1-minimum-temperature" typeId="temperature">
-				<label>Probe 1 Minimum Temperature</label>
+			<channel id="probe1-minimum-temperature" typeId="min-max-temperature">
+				<label>Minimum Temperature</label>
 			</channel>
-			<channel id="probe1-maximum-temperature" typeId="temperature">
-				<label>Probe 1 Maximum Temperature</label>
+			<channel id="probe1-maximum-temperature" typeId="min-max-temperature">
+				<label>Maximum Temperature</label>
+			</channel>
+		</channels>
+
+		<representation-property>serialNumber</representation-property>
+		<config-description-ref uri="thing-type:thermoworks:device"/>
+	</thing-type>
+
+	<!-- RFX MEAT MINI Wireless Probe -->
+	<thing-type id="rfx-meat-mini">
+		<supported-bridge-type-refs>
+			<bridge-type-ref id="account"/>
+		</supported-bridge-type-refs>
+		<label>ThermoWorks RFX MEAT MINI Probe</label>
+		<description>Wireless High-Temperature Insertion Meat Probe</description>
+		<semantic-equipment-tag>TemperatureSensor</semantic-equipment-tag>
+
+		<channels>
+			<channel id="online" typeId="online"/>
+			<channel id="last-updated" typeId="timestamp"/>
+			<channel id="battery-level" typeId="system.battery-level"/>
+			<channel id="battery-state" typeId="battery-state"/>
+			<channel id="rssi" typeId="rssi"/>
+
+			<channel id="probe1-temperature" typeId="temperature">
+				<label>Temperature</label>
+			</channel>
+			<channel id="probe1-label" typeId="label"/>
+			<channel id="probe1-alarm" typeId="alarm"/>
+			<channel id="probe1-alarm-high-enabled" typeId="enabled"/>
+			<channel id="probe1-alarm-high-temperature" typeId="alarm-temperature-limit">
+				<label>High Alarm Temperature</label>
+			</channel>
+			<channel id="probe1-alarm-high-alarm" typeId="alarm"/>
+			<channel id="probe1-alarm-low-enabled" typeId="enabled"/>
+			<channel id="probe1-alarm-low-temperature" typeId="alarm-temperature-limit">
+				<label>Low Alarm Temperature</label>
+			</channel>
+			<channel id="probe1-alarm-low-alarm" typeId="alarm"/>
+			<channel id="probe1-minimum-temperature" typeId="min-max-temperature">
+				<label>Minimum Temperature</label>
+			</channel>
+			<channel id="probe1-maximum-temperature" typeId="min-max-temperature">
+				<label>Maximum Temperature</label>
 			</channel>
 		</channels>
 
@@ -274,6 +393,7 @@
 		</supported-bridge-type-refs>
 		<label>ThermoWorks Generic Device</label>
 		<description>Fallback description for unclassified ThermoWorks Cloud devices</description>
+		<semantic-equipment-tag>TemperatureSensor</semantic-equipment-tag>
 
 		<channels>
 			<channel id="online" typeId="online"/>
@@ -283,7 +403,7 @@
 			<channel id="rssi" typeId="rssi"/>
 
 			<channel id="probe1-temperature" typeId="temperature">
-				<label>Probe 1 Temperature</label>
+				<label>Temperature</label>
 			</channel>
 			<channel id="probe1-label" typeId="label"/>
 			<channel id="probe1-alarm" typeId="alarm"/>
@@ -294,19 +414,26 @@
 	</thing-type>
 
 	<!-- Channel Type Definitions -->
-	<channel-type id="battery-state" advanced="true">
+	<channel-type id="battery-state">
 		<item-type>String</item-type>
 		<label>Battery State</label>
 		<description>Current battery state of the device (charging or discharging)</description>
 		<category>Text</category>
+		<tags>
+			<tag>Status</tag>
+		</tags>
 		<state readOnly="true"/>
 	</channel-type>
 
-	<channel-type id="rssi" advanced="true">
+	<channel-type id="rssi">
 		<item-type>Number:Power</item-type>
 		<label>Signal Strength</label>
 		<description>Wi-Fi or gateway signal strength in dBm</description>
 		<category>QualityOfService</category>
+		<tags>
+			<tag>Measurement</tag>
+			<tag>RSSI</tag>
+		</tags>
 		<state readOnly="true" pattern="%d dBm"/>
 	</channel-type>
 
@@ -315,6 +442,34 @@
 		<label>Temperature</label>
 		<description>Temperature reading</description>
 		<category>Temperature</category>
+		<tags>
+			<tag>Measurement</tag>
+			<tag>Temperature</tag>
+		</tags>
+		<state readOnly="true" pattern="%.1f %unit%"/>
+	</channel-type>
+
+	<channel-type id="min-max-temperature" advanced="true">
+		<item-type>Number:Temperature</item-type>
+		<label>Minimum/Maximum Temperature</label>
+		<description>Minimum and maximum temperature readings</description>
+		<category>Temperature</category>
+		<tags>
+			<tag>Measurement</tag>
+			<tag>Temperature</tag>
+		</tags>
+		<state readOnly="true" pattern="%.1f %unit%"/>
+	</channel-type>
+
+	<channel-type id="alarm-temperature-limit">
+		<item-type>Number:Temperature</item-type>
+		<label>Alarm Temperature Limit</label>
+		<description>Temperature threshold that triggers the alarm</description>
+		<category>Temperature</category>
+		<tags>
+			<tag>Setpoint</tag>
+			<tag>Temperature</tag>
+		</tags>
 		<state readOnly="true" pattern="%.1f %unit%"/>
 	</channel-type>
 
@@ -323,6 +478,10 @@
 		<label>Probe Label</label>
 		<description>Custom user label for the probe</description>
 		<category>Text</category>
+		<tags>
+			<tag>Status</tag>
+			<tag>Info</tag>
+		</tags>
 		<state readOnly="true"/>
 	</channel-type>
 
@@ -331,6 +490,10 @@
 		<label>Alarm Triggered</label>
 		<description>Indicates whether high or low alarm thresholds have been crossed</description>
 		<category>Alarm</category>
+		<tags>
+			<tag>Alarm</tag>
+			<tag>Temperature</tag>
+		</tags>
 		<state readOnly="true"/>
 	</channel-type>
 
@@ -339,6 +502,9 @@
 		<label>Online</label>
 		<description>Indicates whether device is online</description>
 		<category>Switch</category>
+		<tags>
+			<tag>Status</tag>
+		</tags>
 		<state readOnly="true"/>
 	</channel-type>
 
@@ -346,6 +512,10 @@
 		<item-type>DateTime</item-type>
 		<label>Last Updated</label>
 		<description>Timestamp of the last update</description>
+		<tags>
+			<tag>Status</tag>
+			<tag>Timestamp</tag>
+		</tags>
 		<state readOnly="true"/>
 	</channel-type>
 
@@ -354,6 +524,9 @@
 		<label>Alarm Enabled</label>
 		<description>Indicates whether the alarm is enabled</description>
 		<category>Switch</category>
+		<tags>
+			<tag>Status</tag>
+		</tags>
 		<state readOnly="true"/>
 	</channel-type>
 

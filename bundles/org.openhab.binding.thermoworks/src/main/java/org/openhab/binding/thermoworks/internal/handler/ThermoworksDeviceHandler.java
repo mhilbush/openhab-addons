@@ -26,7 +26,6 @@ import org.eclipse.jdt.annotation.Nullable;
 import org.openhab.binding.thermoworks.internal.dto.ThermoworksDeviceDTO;
 import org.openhab.binding.thermoworks.internal.dto.ThermoworksProbeDTO;
 import org.openhab.core.library.types.DateTimeType;
-import org.openhab.core.library.types.DecimalType;
 import org.openhab.core.library.types.OnOffType;
 import org.openhab.core.library.types.QuantityType;
 import org.openhab.core.library.types.StringType;
@@ -37,6 +36,7 @@ import org.openhab.core.thing.Bridge;
 import org.openhab.core.thing.ChannelUID;
 import org.openhab.core.thing.Thing;
 import org.openhab.core.thing.ThingStatus;
+import org.openhab.core.thing.ThingTypeUID;
 import org.openhab.core.thing.binding.BaseThingHandler;
 import org.openhab.core.types.Command;
 import org.openhab.core.types.UnDefType;
@@ -97,7 +97,8 @@ public class ThermoworksDeviceHandler extends BaseThingHandler {
         Boolean isOnline = deviceDto.getIsOnline();
 
         Integer batteryLevel = deviceDto.getBatteryLevel();
-        updateState(CHANNEL_BATTERYLEVEL, batteryLevel != null ? new DecimalType(batteryLevel) : UnDefType.UNDEF);
+        updateState(CHANNEL_BATTERYLEVEL,
+                batteryLevel != null ? new QuantityType<>(batteryLevel, Units.PERCENT) : UnDefType.UNDEF);
 
         String batteryState = deviceDto.getBatteryState();
         updateState(CHANNEL_BATTERY_STATE, batteryState != null ? new StringType(batteryState) : UnDefType.UNDEF);
@@ -125,34 +126,36 @@ public class ThermoworksDeviceHandler extends BaseThingHandler {
         }
 
         // Process the probes for an RFX Meat device, the "computed" probe is the
-        // lowest temperature accross all 4 temerature sensors
-        if (getThing().getThingTypeUID().equals(THING_TYPE_RFX_MEAT_PROBE)) {
-            logger.debug("Processing probes for RFX Meat device {}", serialNumber);
+        // lowest temperature accross all 4 physical temerature sensors
+        ThingTypeUID thingType = getThing().getThingTypeUID();
+
+        if (thingType.equals(THING_TYPE_RFX_MEAT_PROBE) || thingType.equals(THING_TYPE_RFX_MEAT_MINI_PROBE)) {
+            logger.debug("Processing probes for RFX Meat/Mini device {}", serialNumber);
             List<ThermoworksProbeDTO> probes = deviceDto.getProbes();
             if (probes != null) {
                 for (int i = 0; i < probes.size(); i++) {
                     ThermoworksProbeDTO probe = probes.get(i);
                     if (COMPUTED.equals(probe.getType())) {
-                        updateProbeState(serialNumber, isOnline, probe, CHANNELS_1);
+                        updateProbeState(serialNumber, isOnline, probe, 1);
                     }
                 }
             }
         }
 
         // Process the probes for a Smoke device
-        if (getThing().getThingTypeUID().equals(THING_TYPE_SMOKE)) {
+        if (thingType.equals(THING_TYPE_SMOKE)) {
             logger.debug("Processing probes for Smoke device {}", serialNumber);
             updateProbesState(serialNumber, isOnline, deviceDto, CHANNELS_2);
         }
 
         // Process the probes for a Signals device
-        if (getThing().getThingTypeUID().equals(THING_TYPE_SIGNALS)) {
+        if (thingType.equals(THING_TYPE_SIGNALS)) {
             logger.debug("Processing probes for Signals device {}", serialNumber);
             updateProbesState(serialNumber, isOnline, deviceDto, CHANNELS_4);
         }
 
         // Process the probes for a Generic device
-        if (getThing().getThingTypeUID().equals(THING_TYPE_GENERIC)) {
+        if (thingType.equals(THING_TYPE_GENERIC)) {
             logger.debug("Processing probes for Generic/Unknown device {}", serialNumber);
             updateProbesState(serialNumber, isOnline, deviceDto, CHANNELS_1);
         }
@@ -162,73 +165,101 @@ public class ThermoworksDeviceHandler extends BaseThingHandler {
             int expectedProbeCount) {
         if (deviceDto.getProbes() != null) {
             List<ThermoworksProbeDTO> probes = deviceDto.getProbes();
-            if (probes != null && probes.size() == expectedProbeCount) {
-                for (int i = 0; i < probes.size(); i++) {
-                    updateProbeState(serialNumber, isOnline, probes.get(i), i + 1);
+            if (probes != null) {
+                if (probes.size() == expectedProbeCount) {
+                    for (int i = 0; i < probes.size(); i++) {
+                        ThermoworksProbeDTO probe = probes.get(i);
+                        updateProbeState(serialNumber, isOnline, probe, probe.getProbeId());
+                    }
+                } else {
+                    logger.info("Unexpected number of probes for device {}: expected {}, got {}", serialNumber,
+                            expectedProbeCount, probes.size());
                 }
             }
         }
     }
 
     public void updateProbeState(String serialNumber, Boolean isOnline, ThermoworksProbeDTO probe, int probeIndex) {
+        if (!probe.isEnabled()) {
+            logger.debug("Probe {} on device {} is DISABLED, setting channel states to UNDEF", probeIndex,
+                    serialNumber);
+            setProbeChannelsToUndefined(probeIndex);
+            return;
+        }
+        if (!isOnline) {
+            logger.debug("Probe {} on device {} is OFFLINE, setting probe {} channel states to UNDEF", probeIndex,
+                    serialNumber, probeIndex);
+            setProbeChannelsToUndefined(probeIndex);
+            return;
+        }
+        String probeStatus = probe.getStatus();
+        if (probeStatus == null || NO_PROBE.equals(probeStatus)) {
+            logger.debug("No probe detected on channel {} for device: {}", probeIndex, serialNumber);
+            setProbeChannelsToUndefined(probeIndex);
+            return;
+        }
+
+        Unit<Temperature> tempUnit;
+        Double tempValue;
+        tempValue = probe.getCurrentTemperature();
+        tempUnit = convertTemperatureUnit(probe.getTemperatureUnit());
+        if (tempValue == null || tempUnit == null) {
+            setProbeChannelsToUndefined(probeIndex);
+            return;
+        }
+
         String temperatureChannelId = CHANNEL_PROBE_PREFIX + probeIndex + CHANNEL_PROBE_TEMP_SUFFIX;
         String labelChannelId = CHANNEL_PROBE_PREFIX + probeIndex + CHANNEL_PROBE_LABEL_SUFFIX;
         String alarmChannelId = CHANNEL_PROBE_PREFIX + probeIndex + CHANNEL_PROBE_ALARM_SUFFIX;
         String minTemperatureChannelId = CHANNEL_PROBE_PREFIX + probeIndex + CHANNEL_PROBE_MIN_TEMP_SUFFIX;
         String maxTemperatureChannelId = CHANNEL_PROBE_PREFIX + probeIndex + CHANNEL_PROBE_MAX_TEMP_SUFFIX;
+        String alarmHighTemperatureChannelId = CHANNEL_PROBE_PREFIX + probeIndex + CHANNEL_PROBE_ALARM_HIGH_TEMP_SUFFIX;
+        String alarmHighEnabledChannelId = CHANNEL_PROBE_PREFIX + probeIndex + CHANNEL_PROBE_ALARM_HIGH_ENABLED_SUFFIX;
+        String alarmHighAlarmChannelId = CHANNEL_PROBE_PREFIX + probeIndex + CHANNEL_PROBE_ALARM_HIGH_ALARM_SUFFIX;
+        String alarmLowTemperatureChannelId = CHANNEL_PROBE_PREFIX + probeIndex + CHANNEL_PROBE_ALARM_LOW_TEMP_SUFFIX;
+        String alarmLowEnabledChannelId = CHANNEL_PROBE_PREFIX + probeIndex + CHANNEL_PROBE_ALARM_LOW_ENABLED_SUFFIX;
+        String alarmLowAlarmChannelId = CHANNEL_PROBE_PREFIX + probeIndex + CHANNEL_PROBE_ALARM_LOW_ALARM_SUFFIX;
 
-        Unit<Temperature> tempUnit;
-        String probeStatus = probe.getStatus();
-        if (probeStatus == null || NO_PROBE.equals(probeStatus)) {
-            logger.debug("No probe detected on channel {} for device: {}", probeIndex, serialNumber);
-            updateState(temperatureChannelId, UnDefType.UNDEF);
-            updateState(labelChannelId, UnDefType.UNDEF);
-            updateState(alarmChannelId, UnDefType.UNDEF);
-            updateState(minTemperatureChannelId, UnDefType.UNDEF);
-            updateState(maxTemperatureChannelId, UnDefType.UNDEF);
-            return;
-        } else {
-            Double tempValue = probe.getCurrentTemperature();
-            tempUnit = convertTemperatureUnit(probe.getTemperatureUnit());
-            if (tempValue == null || tempUnit == null) {
-                updateState(temperatureChannelId, UnDefType.UNDEF);
-                updateState(labelChannelId, UnDefType.UNDEF);
-                updateState(alarmChannelId, UnDefType.UNDEF);
-                updateState(minTemperatureChannelId, UnDefType.UNDEF);
-                updateState(maxTemperatureChannelId, UnDefType.UNDEF);
-                return;
-            }
-            updateState(temperatureChannelId, isOnline ? new QuantityType<>(tempValue, tempUnit) : UnDefType.UNDEF);
-            updateState(labelChannelId,
-                    probe.getLabel() != null && isOnline ? new StringType(probe.getLabel()) : UnDefType.UNDEF);
-            updateState(alarmChannelId, probe.getIsAlarmTriggered() && isOnline ? OnOffType.ON : OnOffType.OFF);
+        logger.debug("Updating channels for probe {} on device {} ", probeIndex, serialNumber);
+        updateState(temperatureChannelId, new QuantityType<>(tempValue, tempUnit));
+        updateState(labelChannelId, probe.getLabel() != null ? new StringType(probe.getLabel()) : UnDefType.UNDEF);
+        updateState(alarmChannelId, probe.getIsAlarmTriggered() ? OnOffType.ON : OnOffType.OFF);
 
-            tempValue = probe.getMinimumTemperature();
-            updateState(minTemperatureChannelId,
-                    tempValue != null && isOnline ? new QuantityType<>(tempValue, tempUnit) : UnDefType.UNDEF);
+        tempValue = probe.getMinimumTemperature();
+        updateState(minTemperatureChannelId,
+                tempValue != null ? new QuantityType<>(tempValue, tempUnit) : UnDefType.UNDEF);
 
-            tempValue = probe.getMaximumTemperature();
-            updateState(maxTemperatureChannelId,
-                    tempValue != null && isOnline ? new QuantityType<>(tempValue, tempUnit) : UnDefType.UNDEF);
-        }
+        tempValue = probe.getMaximumTemperature();
+        updateState(maxTemperatureChannelId,
+                tempValue != null ? new QuantityType<>(tempValue, tempUnit) : UnDefType.UNDEF);
 
         // Note high and low alarm temperatures are Integers
-        Integer tempValue;
-        tempValue = probe.getAlarmHighTemperature();
-        updateState(CHANNEL_PROBE_PREFIX + probeIndex + CHANNEL_PROBE_ALARM_HIGH_TEMP_SUFFIX,
-                tempValue != null ? new QuantityType<>(tempValue, tempUnit) : UnDefType.UNDEF);
-        updateState(CHANNEL_PROBE_PREFIX + probeIndex + CHANNEL_PROBE_ALARM_HIGH_ENABLED_SUFFIX,
-                probe.getIsAlarmHighEnabled() ? OnOffType.ON : OnOffType.OFF);
-        updateState(CHANNEL_PROBE_PREFIX + probeIndex + CHANNEL_PROBE_ALARM_HIGH_ALARM_SUFFIX,
-                probe.getIsAlarmHighTriggered() ? OnOffType.ON : OnOffType.OFF);
+        Integer tempValueInt;
+        tempValueInt = probe.getAlarmHighTemperature();
+        updateState(alarmHighTemperatureChannelId,
+                tempValueInt != null ? new QuantityType<>(tempValueInt, tempUnit) : UnDefType.UNDEF);
+        updateState(alarmHighEnabledChannelId, probe.getIsAlarmHighEnabled() ? OnOffType.ON : OnOffType.OFF);
+        updateState(alarmHighAlarmChannelId, probe.getIsAlarmHighTriggered() ? OnOffType.ON : OnOffType.OFF);
 
-        tempValue = probe.getAlarmLowTemperature();
-        updateState(CHANNEL_PROBE_PREFIX + probeIndex + CHANNEL_PROBE_ALARM_LOW_TEMP_SUFFIX,
-                tempValue != null ? new QuantityType<>(tempValue, tempUnit) : UnDefType.UNDEF);
-        updateState(CHANNEL_PROBE_PREFIX + probeIndex + CHANNEL_PROBE_ALARM_LOW_ENABLED_SUFFIX,
-                probe.getIsAlarmLowEnabled() ? OnOffType.ON : OnOffType.OFF);
-        updateState(CHANNEL_PROBE_PREFIX + probeIndex + CHANNEL_PROBE_ALARM_LOW_ALARM_SUFFIX,
-                probe.getIsAlarmLowTriggered() ? OnOffType.ON : OnOffType.OFF);
+        tempValueInt = probe.getAlarmLowTemperature();
+        updateState(alarmLowTemperatureChannelId,
+                tempValueInt != null ? new QuantityType<>(tempValueInt, tempUnit) : UnDefType.UNDEF);
+        updateState(alarmLowEnabledChannelId, probe.getIsAlarmLowEnabled() ? OnOffType.ON : OnOffType.OFF);
+        updateState(alarmLowAlarmChannelId, probe.getIsAlarmLowTriggered() ? OnOffType.ON : OnOffType.OFF);
+    }
+
+    private void setProbeChannelsToUndefined(int probeIndex) {
+        updateState(CHANNEL_PROBE_PREFIX + probeIndex + CHANNEL_PROBE_TEMP_SUFFIX, UnDefType.UNDEF);
+        updateState(CHANNEL_PROBE_PREFIX + probeIndex + CHANNEL_PROBE_LABEL_SUFFIX, UnDefType.UNDEF);
+        updateState(CHANNEL_PROBE_PREFIX + probeIndex + CHANNEL_PROBE_ALARM_SUFFIX, UnDefType.UNDEF);
+        updateState(CHANNEL_PROBE_PREFIX + probeIndex + CHANNEL_PROBE_MIN_TEMP_SUFFIX, UnDefType.UNDEF);
+        updateState(CHANNEL_PROBE_PREFIX + probeIndex + CHANNEL_PROBE_MAX_TEMP_SUFFIX, UnDefType.UNDEF);
+        updateState(CHANNEL_PROBE_PREFIX + probeIndex + CHANNEL_PROBE_ALARM_HIGH_TEMP_SUFFIX, UnDefType.UNDEF);
+        updateState(CHANNEL_PROBE_PREFIX + probeIndex + CHANNEL_PROBE_ALARM_HIGH_ENABLED_SUFFIX, UnDefType.UNDEF);
+        updateState(CHANNEL_PROBE_PREFIX + probeIndex + CHANNEL_PROBE_ALARM_HIGH_ALARM_SUFFIX, UnDefType.UNDEF);
+        updateState(CHANNEL_PROBE_PREFIX + probeIndex + CHANNEL_PROBE_ALARM_LOW_TEMP_SUFFIX, UnDefType.UNDEF);
+        updateState(CHANNEL_PROBE_PREFIX + probeIndex + CHANNEL_PROBE_ALARM_LOW_ENABLED_SUFFIX, UnDefType.UNDEF);
+        updateState(CHANNEL_PROBE_PREFIX + probeIndex + CHANNEL_PROBE_ALARM_LOW_ALARM_SUFFIX, UnDefType.UNDEF);
     }
 
     private @Nullable Unit<Temperature> convertTemperatureUnit(@Nullable String tempUnit) {

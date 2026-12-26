@@ -34,7 +34,7 @@ public class ThermoworksErrorDTO {
         this.error = error;
     }
 
-    public class ErrorDetailDto {
+    public static class ErrorDetailDto {
         private String code;
         private String message;
 

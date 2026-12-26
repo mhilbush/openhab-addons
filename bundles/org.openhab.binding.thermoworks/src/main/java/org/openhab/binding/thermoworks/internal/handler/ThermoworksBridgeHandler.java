@@ -34,6 +34,7 @@ import org.eclipse.jetty.client.Request;
 import org.eclipse.jetty.http.HttpHeader;
 import org.eclipse.jetty.http.HttpMethod;
 import org.eclipse.jetty.http.HttpStatus;
+import org.openhab.binding.thermoworks.internal.dto.ThermoworksAccountDTO;
 import org.openhab.binding.thermoworks.internal.dto.ThermoworksDeviceDTO;
 import org.openhab.binding.thermoworks.internal.dto.ThermoworksResponseDTO;
 import org.openhab.core.config.core.Configuration;
@@ -62,7 +63,7 @@ public class ThermoworksBridgeHandler extends BaseBridgeHandler {
     private final Logger logger = LoggerFactory.getLogger(ThermoworksBridgeHandler.class);
     private final Gson gson = new Gson();
 
-    // private static final String API_URL_ACCOUNT = "https://cloud.thermoworks.com/api/v1/me";
+    private static final String API_URL_ACCOUNT = "https://cloud.thermoworks.com/api/v1/me";
     private static final String API_URL_DEVICES = "https://cloud.thermoworks.com/api/v1/devices";
     private static final int HTTP_TIMEOUT_SECONDS = 10;
 
@@ -72,15 +73,19 @@ public class ThermoworksBridgeHandler extends BaseBridgeHandler {
 
     private static final int MINIMUM_REFRESH_INTERVAL = 15;
 
-    private @Nullable ScheduledFuture<?> pollingJob = null;
-    private @Nullable String apiKey;
-    private int refreshIntervalSeconds = 60;
-    private int numPollCyclesToWait = 0;
-
     private final HttpClient httpClient;
 
+    private @Nullable ScheduledFuture<?> pollingJob = null;
+
+    private volatile @Nullable String apiKey;
+    private volatile int refreshIntervalSeconds = 60;
+    private volatile int numPollCyclesToWait = 0;
     private volatile @Nullable String eTag;
     private volatile @Nullable String lastPayload;
+    private boolean haveAccountInformation = false;
+    private int perDayRateLimit = 3000;
+    private int perMinuteRateLimit = 4;
+    private int recommendedPollSeconds = 60;
 
     public ThermoworksBridgeHandler(Bridge bridge, HttpClient httpClient) {
         super(bridge);
@@ -98,11 +103,11 @@ public class ThermoworksBridgeHandler extends BaseBridgeHandler {
             case null, default -> 60;
         };
         if (refreshIntervalSeconds < MINIMUM_REFRESH_INTERVAL) {
-            logger.debug("BridgeHandler: Refresh interval of {} is below minimum, setting to {}",
-                    refreshIntervalSeconds, MINIMUM_REFRESH_INTERVAL);
+            logger.debug("Refresh interval of {} is below minimum, setting to {}", refreshIntervalSeconds,
+                    MINIMUM_REFRESH_INTERVAL);
             refreshIntervalSeconds = MINIMUM_REFRESH_INTERVAL;
         }
-        logger.debug("BridgeHandler: Binding will poll for new data every {} seconds", refreshIntervalSeconds);
+        logger.debug("Binding will poll for new data every {} seconds", refreshIntervalSeconds);
 
         String localApiKey = (String) config.get(CONFIG_API_KEY);
         if (localApiKey == null || localApiKey.isBlank()) {
@@ -120,12 +125,17 @@ public class ThermoworksBridgeHandler extends BaseBridgeHandler {
         stopPolling();
         eTag = null;
         lastPayload = null;
+        numPollCyclesToWait = 0;
+        haveAccountInformation = false;
+        perDayRateLimit = 3000;
+        perMinuteRateLimit = 4;
+        recommendedPollSeconds = 60;
         super.dispose();
     }
 
     @Override
     public void handleCommand(ChannelUID channelUID, Command command) {
-        logger.debug("BridgeHandler: Received command {} for channel {}", command, channelUID);
+        logger.debug("Received command {} for channel {}", command, channelUID);
     }
 
     @Override
@@ -136,8 +146,77 @@ public class ThermoworksBridgeHandler extends BaseBridgeHandler {
         }
     }
 
-    public @Nullable String fetchCloudData() {
+    public @Nullable String fetchThermometerData() {
         return fetchCloudData(true);
+    }
+
+    private void fetchAccountInformation() {
+        try {
+            logger.debug("Fetching account information...");
+            Request request = httpClient.newRequest(API_URL_ACCOUNT).method(HttpMethod.GET)
+                    .headers(h -> h.put(HttpHeader.AUTHORIZATION, "Bearer " + apiKey))
+                    .headers(h -> h.put(HttpHeader.ACCEPT, "application/json"))
+                    .timeout(HTTP_TIMEOUT_SECONDS, TimeUnit.SECONDS);
+
+            ContentResponse response = request.send();
+            int statusCode = response.getStatus();
+
+            if (statusCode == HttpStatus.OK_200) {
+                logger.debug("Successfully retrieved account information");
+                String body = response.getContentAsString();
+                logger.trace("Account information: {}", body);
+                ThermoworksAccountDTO accountInfo;
+                try {
+                    accountInfo = gson.fromJson(body, ThermoworksAccountDTO.class);
+                    if (accountInfo == null || accountInfo.getRateLimit() == null
+                            || accountInfo.getRateLimit().getPerDay() == null
+                            || accountInfo.getRateLimit().getPerMinute() == null
+                            || accountInfo.getRecommendedPollSeconds() == null) {
+                        logger.info("Can't get rate limits from account information response. Using defaults");
+                        return;
+                    }
+                    perDayRateLimit = accountInfo.getRateLimit().getPerDay();
+                    perMinuteRateLimit = accountInfo.getRateLimit().getPerMinute();
+                    recommendedPollSeconds = accountInfo.getRecommendedPollSeconds();
+                    logger.debug("Account rate limits: perDay={}, perMinute={}", perDayRateLimit, perMinuteRateLimit);
+                    logger.debug("Recommended poll interval from account information: {} seconds",
+                            recommendedPollSeconds);
+                    int minimumSafeIntervalSeconds = minimumSafeIntervalSeconds();
+                    if (minimumSafeIntervalSeconds > recommendedPollSeconds) {
+                        recommendedPollSeconds = minimumSafeIntervalSeconds;
+                        logger.info("Adjusted recommendedpoll interval based on daily rate limit: {} seconds",
+                                recommendedPollSeconds);
+                    }
+                    checkPollInterval();
+                } catch (JsonSyntaxException e) {
+                    logger.debug("Exception parsing JSON response from API: {}", e.getMessage(), e);
+                }
+            } else if (statusCode == HttpStatus.UNAUTHORIZED_401 || statusCode == HttpStatus.FORBIDDEN_403) {
+                updateStatus(ThingStatusDetail.CONFIGURATION_ERROR,
+                        "Invalid API Key or unauthorized access (HTTP " + statusCode + ")");
+            } else {
+                logger.info("ThermoWorks Cloud API returned unexpected status code: {}", statusCode);
+            }
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            logger.debug("Account information fetch interrupted, handler is shutting down");
+        } catch (TimeoutException | ExecutionException e) {
+            logger.debug("Communication error getting account information from Cloud: {}", e.getMessage(), e);
+        }
+    }
+
+    private int minimumSafeIntervalSeconds() {
+        // Use 10% headroom for daily limit and one spare request per minute for minute limit
+        int byDay = (int) Math.ceil(86400.0 / (Math.max(1, perDayRateLimit) * 0.9));
+        int byMinute = (int) Math.ceil(60.0 / Math.max(1, perMinuteRateLimit - 1));
+        return Math.max(MINIMUM_REFRESH_INTERVAL, Math.max(byDay, byMinute));
+    }
+
+    private void checkPollInterval() {
+        if (refreshIntervalSeconds < recommendedPollSeconds) {
+            logger.info("Warning: Poll interval of {} seconds may exceed your account's daily rate limits of {}",
+                    refreshIntervalSeconds, perDayRateLimit);
+        }
     }
 
     public @Nullable String fetchCloudData(boolean isPoll) {
@@ -148,7 +227,7 @@ public class ThermoworksBridgeHandler extends BaseBridgeHandler {
             return null;
         }
         try {
-            logger.debug("BridgeHandler: Fetching data for all devices...");
+            logger.debug("Fetching data for all devices...");
             Request request = httpClient.newRequest(API_URL_DEVICES).method(HttpMethod.GET)
                     .headers(h -> h.put(HttpHeader.AUTHORIZATION, "Bearer " + apiKey))
                     .headers(h -> h.put(HttpHeader.ACCEPT, "application/json"))
@@ -180,29 +259,30 @@ public class ThermoworksBridgeHandler extends BaseBridgeHandler {
                 updateStatus(ThingStatus.ONLINE);
                 String cached = lastPayload;
                 if (cached == null) {
-                    eTag = null; // ETag without a payload: force a full fetch next time
+                    // Force a full fetch next time
+                    eTag = null;
                 }
                 return cached;
             } else if (statusCode == HttpStatus.UNAUTHORIZED_401 || statusCode == HttpStatus.FORBIDDEN_403) {
                 updateStatus(ThingStatusDetail.CONFIGURATION_ERROR,
                         "Invalid API Key or unauthorized access (HTTP " + statusCode + ")");
             } else if (statusCode == HttpStatus.TOO_MANY_REQUESTS_429) {
-                logger.info("BridgeHandler: Rate limit reached (HTTP 429), wait Retry-After seconds before polling");
+                logger.info("Rate limit reached (HTTP 429), wait Retry-After seconds before polling");
                 String retryAfterStr = response.getHeaders().get("Retry-After");
-                logger.debug("BridgeHandler: Retry poll after {} seconds", retryAfterStr);
+                logger.debug("Retry poll after {} seconds", retryAfterStr);
                 updateStatus(ThingStatusDetail.CONFIGURATION_ERROR,
                         "Poll rate exceeded, retry after " + retryAfterStr + " seconds");
                 numPollCyclesToWait = calculatePollCyclesToWait(retryAfterStr);
             } else {
-                logger.warn("BridgeHandler: ThermoWorks Cloud API returned unexpected status code: {}", statusCode);
+                logger.warn("ThermoWorks Cloud API returned unexpected status code: {}", statusCode);
                 updateStatus(ThingStatus.OFFLINE, String.format("Unexpected HTTP status code received %d", statusCode));
             }
         } catch (InterruptedException e) {
             // stopPolling()/dispose() cancelled this poll; the handler is going away, so don't publish status
             Thread.currentThread().interrupt();
-            logger.debug("BridgeHandler: Poll interrupted, handler is shutting down");
+            logger.debug("Poll interrupted, handler is shutting down");
         } catch (TimeoutException | ExecutionException e) {
-            logger.debug("BridgeHandler: Communication error with ThermoWorks Cloud: {}", e.getMessage(), e);
+            logger.debug("Communication error with ThermoWorks Cloud: {}", e.getMessage(), e);
             updateStatus(ThingStatus.OFFLINE, "Communication error with ThermoWorks Cloud: " + e.getMessage());
         }
         return null;
@@ -243,32 +323,40 @@ public class ThermoworksBridgeHandler extends BaseBridgeHandler {
     }
 
     private void pollDeviceStatus() {
-        logger.debug("BridgeHandler: Polling ThermoWorks Cloud API for device status...");
+        logger.debug("Polling ThermoWorks Cloud API for device status...");
         try {
-            String devices = fetchCloudData();
+            if (!haveAccountInformation) {
+                logger.debug("Retrieve account information before polling for device data");
+                /*
+                 * Best effort here, if an error occurs don't continue trying to fetch account information.
+                 * Just use defaults for rate limits and recommended poll interval.
+                 */
+                fetchAccountInformation();
+                haveAccountInformation = true;
+            }
+            String devices = fetchThermometerData();
             if (devices != null) {
                 if (logger.isTraceEnabled()) {
-                    logger.trace("BridgeHandler: Received device data: {}", devices);
+                    logger.trace("Received device data: {}", devices);
                 }
                 handlePayload(devices);
             }
-        } catch (Exception e) {
-            logger.info("BridgeHandler: Exception polling ThermoWorks Cloud API: {}", e.getMessage(), e);
-            updateStatus(ThingStatusDetail.COMMUNICATION_ERROR, e.getMessage());
+        } catch (RuntimeException e) {
+            logger.warn("Exception polling ThermoWorks Cloud API: {}", e.getMessage(), e);
         }
     }
 
     private void handlePayload(@Nullable String jsonResponseBody) {
-        logger.debug("BridgeHandler: Handling payload received from cloud API");
+        logger.debug("Handling payload received from cloud API");
         ThermoworksResponseDTO response;
         try {
             response = gson.fromJson(jsonResponseBody, ThermoworksResponseDTO.class);
         } catch (JsonSyntaxException e) {
-            logger.debug("BridgeHandler: Exception parsing JSON response from Cloud API: {}", e.getMessage(), e);
+            logger.debug("Exception parsing JSON response from Cloud API: {}", e.getMessage(), e);
             return;
         }
         if (response == null || response.getDevices() == null) {
-            logger.info("BridgeHandler: Payload is null or contains no devices");
+            logger.info("Payload is null or contains no devices");
             return;
         }
 
@@ -278,16 +366,15 @@ public class ThermoworksBridgeHandler extends BaseBridgeHandler {
             }
             String serialNumber = device.getSerialNumber();
             if (serialNumber == null || serialNumber.isBlank()) {
-                logger.warn("BridgeHandler: Device serial number is null or empty, cannot update device state");
+                logger.warn("Device serial number is null or empty, cannot update device state");
                 continue;
             }
             String model = device.getModel() != null ? device.getModel().toUpperCase(Locale.ROOT) : "";
-            logger.debug("BridgeHandler: Handling device update for model <{}> with serial number {}", model,
-                    serialNumber);
+            logger.debug("Handling device update for model <{}> with serial number {}", model, serialNumber);
 
             ThermoworksDeviceHandler handler = getDeviceHandler(serialNumber);
             if (handler != null) {
-                logger.debug("BridgeHandler: Sending payload to thing handler for serial number {}", serialNumber);
+                logger.debug("Sending payload to thing handler for serial number {}", serialNumber);
                 device.setIsOnline(
                         isDeviceOnline(device.getLastUpdated(), device.getTransmitIntervalSeconds(), Instant.now()));
                 handler.handlePayloadUpdate(device);
@@ -314,15 +401,15 @@ public class ThermoworksBridgeHandler extends BaseBridgeHandler {
     private @Nullable ThermoworksDeviceHandler getDeviceHandler(String serialNumber) {
         for (Thing thing : getThing().getThings()) {
             if (thing.getHandler() instanceof ThermoworksDeviceHandler && serialNumberMatches(thing, serialNumber)) {
-                logger.debug("BridgeHandler: Found device handler for serialNumber: {}", serialNumber);
+                logger.debug("Found device handler for serialNumber: {}", serialNumber);
                 return (ThermoworksDeviceHandler) thing.getHandler();
             }
         }
         return null;
     }
 
-    private boolean serialNumberMatches(Thing thing, String serialNumber) {
-        String thingSerial = (String) thing.getConfiguration().get(CONFIG_SERIALNUMBER);
-        return serialNumber.equals(thingSerial.replace(":", "").toLowerCase());
+    private boolean serialNumberMatches(Thing thing, String normalizedSerial) {
+        return thing.getConfiguration().get(CONFIG_SERIALNUMBER) instanceof String configured
+                && normalizedSerial.equals(ThermoworksDeviceDTO.normalizeSerial(configured));
     }
 }

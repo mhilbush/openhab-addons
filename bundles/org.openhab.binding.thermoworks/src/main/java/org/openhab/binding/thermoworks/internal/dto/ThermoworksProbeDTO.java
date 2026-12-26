@@ -31,6 +31,9 @@ public class ThermoworksProbeDTO {
     @SerializedName("type")
     private String type;
 
+    @SerializedName("enabled")
+    private Boolean enabled;
+
     @SerializedName(value = "value", alternate = { "temp" })
     private Double currentTemperature;
 
@@ -100,6 +103,14 @@ public class ThermoworksProbeDTO {
 
     public void setType(String type) {
         this.type = type;
+    }
+
+    public Boolean isEnabled() {
+        return enabled;
+    }
+
+    public void setEnabled(Boolean enabled) {
+        this.enabled = enabled;
     }
 
     public Double getCurrentTemperature() {

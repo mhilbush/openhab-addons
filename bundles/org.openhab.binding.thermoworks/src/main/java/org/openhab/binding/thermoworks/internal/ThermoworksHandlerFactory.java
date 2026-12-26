@@ -71,7 +71,7 @@ public class ThermoworksHandlerFactory extends BaseThingHandlerFactory {
             return handler;
         } else if (THING_TYPE_SIGNALS.equals(thingTypeUID) || THING_TYPE_SMOKE.equals(thingTypeUID)
                 || THING_TYPE_RFX_GATEWAY.equals(thingTypeUID) || THING_TYPE_RFX_MEAT_PROBE.equals(thingTypeUID)
-                || THING_TYPE_GENERIC.equals(thingTypeUID)) {
+                || THING_TYPE_RFX_MEAT_MINI_PROBE.equals(thingTypeUID) || THING_TYPE_GENERIC.equals(thingTypeUID)) {
             return new ThermoworksDeviceHandler(thing);
         }
         return null;
